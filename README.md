@@ -16,9 +16,13 @@ Kullandığımız FACEIT masaüstü uygulamasına istediğimiz Chrome eklentiler
 ## 🚀 İlk kurulum
 
 1. Windows 10 veya 11 x64 üzerinde [Rift-Setup.exe](https://github.com/eren-agalar/rift-faceit/releases/latest/download/Rift-Setup.exe) dosyasını indir. İlk kurulumda açık olan eski Rift kopyalarını kapat. Kurulum konumunu seç.
-2. Başlat menüsünden **Rift**’i aç. **FACEIT’i aç** ile siteye gir. Giriş yapmadan önce alan adını kontrol et. Başlangıç ekranını panelden değiştirebilirsin.
-3. Panelde **Chrome Web Mağazası** bölümünde bir eklenti ara. Mağaza sayfasında üst çubuktan **Rift’e kur** seçeneğini kullan. Mağaza bağlantısını veya eklenti kimliğini de girebilirsin.
+2. Başlat menüsünden **Rift**’i aç. İlk kullanımda doğrudan FACEIT’in **Oturum aç** ekranı gelir. Giriş yapmadan önce üst çubukta `accounts.faceit.com` yazdığını kontrol et. FACEIT güvenlik doğrulaması veya çerez tercihi gösterebilir. Oturumun açıksa FACEIT ana sayfası açılır.
+3. Sağ üstteki **Eklentiler** düğmesiyle Rift paneline geç. **Chrome Web Mağazası** bölümünde bir eklenti ara. Mağaza sayfasında üst çubuktan **Rift’e kur** seçeneğini kullan. Mağaza bağlantısını veya eklenti kimliğini de girebilirsin.
 4. Eklenti adını, erişeceği siteleri ve izinleri incele. Yalnızca güvendiğin eklentileri onayla. Panelden devre dışı bırakabilir veya kaldırabilirsin.
+
+**Başlangıç ekranını değiştirmek istersen** panelin altındaki **Başlangıç ekranı** menüsünden **Rift paneli** veya **FACEIT** seç. 1.6.1 mevcut seçimini korur. Panelden **FACEIT’i aç** düğmesi de aynı giriş adımlarını izler. **FACEIT’e dön** açık sayfanı korur.
+
+Rift, açılışta FACEIT’in Türkçe ana sayfasını yükler. Ziyaretçiler için görünen **Giriş yap** düğmesini bir kez kullanır. Oturum açma işlemini FACEIT yönetir. Bu yönlendirme kodu parola, çerez veya oturum anahtarlarını okumaz. Site tasarımı değişirse ya da sayfa geç yüklenirse **Giriş yap** düğmesine kendin basman gerekebilir.
 
 Rift, FACEIT sitesini uygulama içinde [Microsoft WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) ile gösterir. Ayrı bir Edge penceresi açman gerekmez. Görev Yöneticisi’nde `msedgewebview2.exe` süreçleri görmen normal. Çalışma zamanı eksikse Microsoft’un **Evergreen Runtime x64** paketini kur. Rift’in kurulum dosyası bu bileşeni içermez.
 
@@ -52,7 +56,7 @@ Get-FileHash .\Rift-Setup.exe -Algorithm SHA256
 
 Kısa süreli en düşük değer yanıltıcı olabilir. Sayfa yüklenirken, bir eklenti çalışırken veya pencereyi yeniden açtığında bellek kullanımı artabilir. **CS2 RAM raporu** içindeki **özel fiziksel RAM** satırına ve yeterince uzun bir oturumda ilk dakika hariç ortalamaya bak. Ayrılmış bellek ve çalışma kümesi farklı ölçümlerdir. Bu satırları birbirine ekleme.
 
-Aşağıdaki sonuçlar bir bilgisayardaki **eski Rift 1.4 ve 1.5** denemelerinden. 1.6 için doğrudan karşılaştırma yapmadık.
+Aşağıdaki sonuçlar bir bilgisayardaki **eski Rift 1.4 ve 1.5** denemelerinden. 1.6 serisi için doğrudan karşılaştırma yapmadık.
 
 | Ölçüm | Rift 1.4 | Rift 1.5 |
 | --- | ---: | ---: |
@@ -84,7 +88,7 @@ Kendi karşılaştırman için aynı sayfada ve aynı pencere durumunda birkaç 
 <details>
 <summary>Örnek güncelleme ekranını gör</summary>
 
-Görseldeki 1.6.1 numarası test verisidir. [Yayımlanmış sürümleri buradan görebilirsin.](https://github.com/eren-agalar/rift-faceit/releases)
+Görsel, güncelleme iletişim kutusunun test sırasında alınmış bir örneğidir. [Yayımlanmış sürümleri buradan görebilirsin.](https://github.com/eren-agalar/rift-faceit/releases)
 
 ![Güncellemenin özeti, erteleme ve kullanıcı onayı](docs/images/Rift-Guncelleme.png)
 

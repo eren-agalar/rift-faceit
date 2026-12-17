@@ -7,10 +7,12 @@ Kullanıcıların indirdiği tek yayın dosyası `Rift-Setup.exe`. GitHub ayrıc
 Windows x64, Rust MSVC, Windows SDK ve Visual Studio C++ Build Tools, PowerShell 7, Inno Setup 6 ve oturum açılmış GitHub CLI gerekir. Aşağıdaki komutlar depo kökünde çalışır. Örnekler sonraki sürüm içindir.
 
 1. `Cargo.toml` sürümünü artır. `cargo check` ile kilit dosyasını yenile. Değişen bağımlılıkların lisanslarını `THIRD-PARTY-NOTICES.txt` dosyasında güncelle.
-2. `docs/releases/v1.6.1.md` gibi yeni sürüme özel notları hazırla. Başlığı, indirme bağlantısını, sınırlamaları ve kullanıcıya yansıyan değişiklikleri kontrol et. SHA-256 ve imza sonradan eklenir.
+2. `docs/releases/v1.6.2.md` gibi yeni sürüme özel notları hazırla. Başlığı, indirme bağlantısını, sınırlamaları ve kullanıcıya yansıyan değişiklikleri kontrol et. SHA-256 ve imza sonradan eklenir.
 3. Testleri çalıştır. QA derlemesinin gerçek profil yerine boş bir test dizini kullanmasını sağla. `qa` özelliğiyle oluşturulan uygulamayı dağıtma.
 
 ```powershell
+# Node.js 20+
+node --test tests/entry.test.cjs
 cargo fmt --check
 cargo clippy --all-targets --all-features --locked --release -- -D warnings
 cargo test --locked --release
@@ -18,6 +20,11 @@ cargo test --locked --release store::tests::live_package -- --ignored
 $env:RIFT_QA_DIR = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $env:RIFT_QA_DIR
 cargo run --release --locked --features qa
+Get-Content "$env:RIFT_QA_DIR\events.log"
+# Panel, eklenti ve gezinme testleri için ayrı bir profil kullan.
+$env:RIFT_QA_DIR = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $env:RIFT_QA_DIR
+cargo run --release --locked --features qa -- --settings
 Get-Content "$env:RIFT_QA_DIR\events.log"
 Remove-Item Env:RIFT_QA_DIR
 .\scripts\Build-Setup.ps1
@@ -43,7 +50,7 @@ Get-Content .\dist\release.md
 Değişiklikleri gözden geçir, kaynak kodu ve notları commit et. Derlemenin bu commit ile eşleştiğini kontrol et. Aşağıdaki etiketi yeni sürüme göre değiştir. Mevcut bir etiketi veya yayımlanan paketi değiştirme.
 
 ```powershell
-$tag = 'v1.6.1'
+$tag = 'v1.6.2'
 git push origin main
 git tag -a $tag -m "Rift $tag"
 git push origin $tag

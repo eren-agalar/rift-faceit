@@ -41,6 +41,7 @@ enum Msg {
     Game(bool),
     Coverage(bool),
     CheckFocus,
+    Reveal,
     Reclaim,
     Page(String, bool),
     Discovery(String, bool),
@@ -193,10 +194,26 @@ fn lightweight(view: &WebView, enabled: std::rc::Rc<std::cell::Cell<bool>>) -> R
     Ok(())
 }
 
-fn navigate_home(web: &WebView) -> Result<()> {
-    if web.url()?.as_str() != HOME {
-        web.load_url(HOME)?;
+fn startup_mode(root: &Path) -> String {
+    match fs::read_to_string(root.join("startup")).as_deref() {
+        Ok("desk") => "desk",
+        _ => "faceit",
     }
+    .into()
+}
+fn enter_faceit(web: &WebView, aux: &mut Aux) -> Result<()> {
+    web.load_url(HOME)?;
+    aux.entry_until = Some(std::time::Instant::now() + std::time::Duration::from_secs(5));
+    Ok(())
+}
+
+fn route_guest(web: &WebView, tx: &SendTo, fresh: bool) -> Result<()> {
+    let send = tx.clone();
+    web.evaluate_script_with_callback(include_str!("entry.js"), move |guest| {
+        if !fresh && guest != "true" {
+            let _ = send.send_event(Msg::Reveal);
+        }
+    })?;
     Ok(())
 }
 fn confirm(title: &str, text: &str) -> bool {
@@ -253,11 +270,8 @@ fn run() -> Result<()> {
         .with_min_inner_size(LogicalSize::new(830., 570.))
         .with_visible(false)
         .build(&eloop)?;
-    let mut mode = fs::read_to_string(root.join("startup")).unwrap_or_default();
-    if mode != "faceit" || settings {
-        mode = "desk".into();
-    }
-    let mut loaded = mode == "faceit";
+    let mut mode = startup_mode(&root);
+    let mut loaded = mode == "faceit" && !settings;
     let mut tab = if loaded { Tab::Faceit } else { Tab::Desk };
     let bar = bar::Bar::new(&win, tx.clone())?;
     if loaded {
@@ -272,6 +286,7 @@ fn run() -> Result<()> {
         #[cfg(feature = "qa")]
         bench::mark(start, "shell");
     }
+    let mut fresh_profile = !root.join("Faceit").exists();
     let mut remote = WebContext::new(Some(root.join("Faceit")));
     let size = win.inner_size().to_logical::<f64>(win.scale_factor());
     let out = tx.clone();
@@ -303,10 +318,11 @@ fn run() -> Result<()> {
     if lightweight(&web, lite.clone()).is_err() {
         lite.set(false);
     }
-    if loaded {
-        web.load_url(HOME)?;
-    }
     let mut aux = Aux::default();
+    if loaded {
+        enter_faceit(&web, &mut aux)?;
+    }
+    let mut route_pending = loaded;
     let mut monitor = game::watch(tx.clone(), root.clone(), win.hwnd())?;
     let no_update = root.join("no-auto-update");
     let mut updates = update::Updater::default();
@@ -361,6 +377,7 @@ fn run() -> Result<()> {
                         if !testing {updates.process(event,&root,&tx);views.event(updates.state());}
                     }
                     Msg::CheckFocus=>views.check_focus(),
+                    Msg::Reveal=>views.reveal(tab),
                     Msg::Reclaim=>views.reclaim(),
                     Msg::Game(on)=>{
                         playing=on;
@@ -375,6 +392,15 @@ fn run() -> Result<()> {
                         }
                     }
                     Msg::Page(url,loading)=>{
+                        if !loading && url!="about:blank" {
+                            let first = std::mem::take(&mut route_pending);
+                            if first && url==HOME {
+                                if route_guest(&web,&tx,fresh_profile).is_err(){views.reveal(tab);}
+                                fresh_profile=false;
+                            } else {
+                                views.reveal(tab);
+                            }
+                        }
                         if let Ok(u)=Url::parse(&url){
                             bar.page(u.host_str().unwrap_or("faceit.com"),loading);
                             if u.host_str()==Some("www.faceit.com"){views.page_ready();}
@@ -480,8 +506,16 @@ fn run() -> Result<()> {
                                 if existing{extensions::query(&web,tx.clone(),None)?;}
                             }
                             "faceit"|"home"=>{
-                                if !loaded{web.load_url(HOME)?;loaded=true;}
-                                else if cmd=="home"{navigate_home(&web)?;}
+                                if !loaded {
+                                    enter_faceit(&web,views.aux)?;
+                                    route_pending=true;
+                                    loaded=true;
+                                } else if cmd=="home" && web.url()? != HOME {
+                                    web.load_url(HOME)?;
+                                    route_pending=true;
+                                } else if web.url()? == HOME && !route_pending {
+                                    route_guest(&web,&tx,false)?;
+                                }
                                 if tab!=Tab::Faceit{tab=Tab::Faceit;views.show(tab,loaded);}
                             }
                             "sync"=>{extensions::query(&web,tx.clone(),None)?;}
@@ -554,6 +588,10 @@ fn run() -> Result<()> {
             }
             _=>()
         }
+        if let Some(deadline)=views.aux.entry_until {
+            if std::time::Instant::now() >= deadline {views.reveal(tab);}
+            else if *flow==ControlFlow::Wait {*flow=ControlFlow::WaitUntil(deadline);}
+        }
         if updates.pending.is_some() && !playing && !busy && !measuring && *flow!=ControlFlow::Exit
             && matches!(tab,Tab::Faceit|Tab::Desk) && views.foreground() && updates.notify(){
             if tab==Tab::Desk{
@@ -569,6 +607,17 @@ fn run() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn default_and_explicit_startup() -> Result<()> {
+        let root = tempfile::tempdir()?;
+        assert_eq!(startup_mode(root.path()), "faceit");
+        for choice in ["desk", "faceit"] {
+            fs::write(root.path().join("startup"), choice)?;
+            assert_eq!(startup_mode(root.path()), choice);
+        }
+        Ok(())
+    }
+
     #[test]
     fn secure_urls() {
         assert!(allowed(HOME));

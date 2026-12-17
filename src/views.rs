@@ -101,6 +101,7 @@ pub struct Aux {
     pub ui: Option<WebView>,
     pub shop: Option<WebView>,
     pub menu: Option<WebView>,
+    pub entry_until: Option<std::time::Instant>,
     minimized: bool,
     covered: bool,
     pending_gc: bool,
@@ -115,6 +116,14 @@ pub struct Views<'a> {
     pub aux: &'a mut Aux,
 }
 impl Views<'_> {
+    pub fn reveal(&mut self, tab: Tab) {
+        if self.aux.entry_until.take().is_some() && tab == Tab::Faceit && !self.hidden() {
+            let _ = self.web.set_visible(true);
+            if self.foreground() {
+                let _ = self.web.focus();
+            }
+        }
+    }
     pub fn ensure_panel(&mut self) -> Result<()> {
         if self.aux.ui.is_none() {
             self.aux.ui = Some(controls(self.win, self.root, self.tx, self.web)?);
@@ -259,7 +268,9 @@ impl Views<'_> {
             let _ = ui.set_visible(visible && tab != Tab::Faceit);
         }
         if tab != Tab::Desk {
-            let _ = self.content(tab).set_visible(visible);
+            let _ = self
+                .content(tab)
+                .set_visible(visible && (tab != Tab::Faceit || self.aux.entry_until.is_none()));
         }
     }
     pub fn coverage(&mut self, tab: Tab, covered: bool) {
@@ -336,6 +347,9 @@ impl Views<'_> {
         }
         self.bar.visible(tab == Tab::Faceit);
         if self.hidden() {
+            return;
+        }
+        if tab == Tab::Faceit && self.aux.entry_until.is_some() {
             return;
         }
         if tab != Tab::Desk {

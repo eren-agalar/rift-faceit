@@ -78,6 +78,32 @@ impl Probe {
         let go = || tx.clone();
         let work = (|| -> Result<()> {
             match (self.step, msg) {
+                (0, Msg::Page(url, false)) if url.starts_with("https://accounts.faceit.com/") => {
+                    self.step = 70;
+                    let q = go();
+                    thread::spawn(move || {
+                        thread::sleep(Duration::from_millis(4200));
+                        let _ = q.send_event(Msg::Command("qa-login".into()));
+                        thread::sleep(Duration::from_secs(3));
+                        let _ = q.send_event(Msg::Command("qa-login-done".into()));
+                    });
+                }
+                (70, Msg::Command(s)) if s == "qa-login" => {
+                    capture(web, &self.base.join("login.png"))?;
+                    views.bar.snapshot(&self.base.join("login-bar.raw"));
+                }
+                (70, Msg::Command(s)) if s == "qa-login-done" => {
+                    let url = Url::parse(&web.url()?)?;
+                    anyhow::ensure!(
+                        url.origin().ascii_serialization() == "https://accounts.faceit.com"
+                            && url.path() == "/login"
+                            && views.aux.ui.is_none()
+                            && views.aux.entry_until.is_none(),
+                        "login route not ready"
+                    );
+                    self.log("PASS fresh profile opens FACEIT login");
+                    *flow = ControlFlow::Exit;
+                }
                 (0, Msg::List(rows)) if rows.as_array().unwrap().is_empty() => {
                     verify_profiles(web, ui()?)?;
                     self.log("PASS isolated control profile");
@@ -260,6 +286,10 @@ impl Probe {
                     ui()?.evaluate_script("document.querySelector('[data-c=faceit]').click()")?;
                 }
                 (6, Msg::Page(url, false)) if url.starts_with("https://") => {
+                    if !url.starts_with("https://accounts.faceit.com/") {
+                        return Ok(());
+                    }
+                    self.log("PASS panel opens official sign-in");
                     self.step = 7;
                     let q = go();
                     web.evaluate_script_with_callback("JSON.stringify([document.title,location.hostname,document.body.innerText.length])",move |s|{let _=q.send_event(Msg::Command(format!("qa-title-{s}")));})?;
@@ -283,6 +313,21 @@ impl Probe {
                             && views.aux.shop.is_none()
                             && views.aux.menu.is_none()
                     );
+                    // Exercise suspension on a public page, outside the authentication flow.
+                    self.step = 71;
+                    web.load_url(HOME)?;
+                }
+                (71, Msg::Page(url, false)) if url == HOME => {
+                    self.step = 72;
+                    let q = go();
+                    thread::spawn(move || {
+                        thread::sleep(Duration::from_millis(2400));
+                        let _ = q.send_event(Msg::Command("qa-resume-checks".into()));
+                    });
+                }
+                (72, Msg::Command(s)) if s == "qa-resume-checks" => {
+                    anyhow::ensure!(web.url()? == HOME, "unexpected login loop");
+                    self.log("PASS return to home without login loop");
                     self.step = 22;
                     let _ = go().send_event(Msg::Game(true));
                     let q = go();
