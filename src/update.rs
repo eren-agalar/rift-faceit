@@ -223,7 +223,7 @@ impl Updater {
         }
         self.active = true;
         self.manual = manual;
-        self.status = "GitHub’da yeni sürüm aranıyor…".into();
+        self.status = crate::i18n::t("checking").into();
         let target = root.to_owned();
         let out = tx.clone();
         let created = std::thread::Builder::new()
@@ -237,31 +237,27 @@ impl Updater {
                     let _ = out.send_event(Msg::Update(Event::Downloading));
                     Ok(Some(download(&client, &target, r)?))
                 };
-                let result = check().map_err(|_| {
-                    "GitHub’a ulaşılamadı veya paket doğrulanamadı. Mevcut sürüm korunuyor."
-                        .to_string()
-                });
+                let result = check().map_err(|_| crate::i18n::t("updateError").to_string());
                 let _ = out.send_event(Msg::Update(Event::Done(result)));
             });
         if created.is_err() {
             self.active = false;
-            self.status = "Kontrol başlatılamadı.".into();
+            self.status = crate::i18n::t("checkError").into();
         }
     }
     pub fn process(&mut self, e: Event, root: &Path, tx: &SendTo) {
         match e {
             Event::Poll => self.start(root, tx, false),
-            Event::Downloading => self.status = "Güncelleme indiriliyor ve doğrulanıyor…".into(),
+            Event::Downloading => self.status = crate::i18n::t("gettingUpdate").into(),
             Event::Done(result) => {
                 self.active = false;
                 match result {
                     Ok(Some(p)) => {
                         self.pending = Some(p);
                         self.notified = !self.manual && self.disabled;
-                        self.status =
-                            "Güncelleme doğrulandı. Kurulum için CS2 kapalı olmalı.".into();
+                        self.status = crate::i18n::t("ready").into();
                     }
-                    Ok(None) => self.status = "Rift güncel.".into(),
+                    Ok(None) => self.status = crate::i18n::t("current").into(),
                     Err(e) => self.status = e,
                 }
             }
@@ -269,7 +265,13 @@ impl Updater {
     }
     pub fn prompt(&self) -> Option<String> {
         let info = &self.pending.as_ref()?.release;
-        Some(format!("Rift {} → {}\n\n{}\n\nGüncelleme indirildi ve doğrulandı. Rift kapatılıp güncellensin mi?\n\nDaha sonra Ayarlar ve yardım bölümünden de kurabilirsin.",VERSION,info.tag,info.summary))
+        Some(format!(
+            "Rift {} → {}\n\n{}\n\n{}",
+            VERSION,
+            info.tag,
+            info.summary,
+            crate::i18n::t("prompt")
+        ))
     }
     pub fn notify(&mut self) -> bool {
         if self.pending.is_none() || self.notified {
@@ -283,7 +285,7 @@ impl Updater {
             return Ok(false);
         };
         if crate::meter::snapshot().map_or(true, |l| !l.games.is_empty()) {
-            self.status = "CS2 açık veya oyun durumu okunamadı. Daha sonra yeniden dene.".into();
+            self.status = crate::i18n::t("gameBusy").into();
             return Ok(false);
         }
         // Deny writes/deletion while verifying and launching this exact file.
@@ -294,6 +296,7 @@ impl Updater {
         verify(&mut lock, &p.release)?;
         Command::new(&p.path)
             .args(["/SP-", "/SILENT", "/NORESTART", "/RIFTUPDATE=1"])
+            .arg(format!("/LANG={}", crate::i18n::preference()))
             .current_dir(p.path.parent().context("setup folder")?)
             .spawn()?;
         Ok(true)

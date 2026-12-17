@@ -52,7 +52,7 @@ impl Probe {
                 }
             });
             thread::spawn(|| {
-                thread::sleep(Duration::from_secs(55));
+                thread::sleep(Duration::from_secs(90));
                 std::process::exit(9);
             });
         }
@@ -68,7 +68,7 @@ impl Probe {
     }
     pub fn handle(&mut self, msg: &Msg, views: &Views<'_>, tx: &SendTo, flow: &mut ControlFlow) {
         let web = views.web;
-        let ui = || views.aux.ui.as_ref().context("Panel kapalı");
+        let ui = || views.aux.ui.as_ref().context("Panel closed");
         match msg {
             Msg::Page(url, start) => {
                 self.log(&format!("page {} {start}", url.split('?').next().unwrap()));
@@ -116,6 +116,17 @@ impl Probe {
                 }
                 (30, Msg::Command(s)) if s == "qa-preview" => {
                     capture(ui()?, &self.base.join("preview.png"))?;
+                    if env::var_os("RIFT_LOCALE_QA").is_some() {
+                        self.step = 90;
+                        let q = go();
+                        thread::spawn(move || {
+                            for name in ["qa-options", "qa-localized", "qa-done"] {
+                                thread::sleep(Duration::from_millis(700));
+                                let _ = q.send_event(Msg::Command(name.into()));
+                            }
+                        });
+                        return Ok(());
+                    }
                     let q = go();
                     thread::spawn(move || {
                         thread::sleep(Duration::from_millis(350));
@@ -123,9 +134,27 @@ impl Probe {
                     });
                     self.step = 31;
                 }
+                (90, Msg::Command(s)) if s == "qa-options" => {
+                    ui()?.evaluate_script("document.querySelector('#options').click()")?;
+                }
+                (90, Msg::Command(s)) if s == "qa-localized" => {
+                    capture(ui()?, &self.base.join("settings.png"))?;
+                    let q = go();
+                    ui()?.evaluate_script_with_callback("(()=>{const l=document.querySelector('#language');const ok=l.value===document.documentElement.lang && l.options.length===6 && document.querySelector('#settings').open && document.querySelector('#open').textContent===L.openSite && document.documentElement.scrollWidth<=window.innerWidth; l.value=l.value==='fr'?'en':'fr';l.dispatchEvent(new Event('change'));return ok})()",move|s|{let _=q.send_event(Msg::Command(format!("qa-locale-{s}")));})?;
+                }
+                (90, Msg::Command(s)) if s == "qa-locale-true" => {
+                    self.step = 91;
+                }
+                (91, Msg::Command(s)) if s == "qa-done" => {
+                    anyhow::ensure!(
+                        i18n::preference() == if i18n::code() == "fr" { "en" } else { "fr" }
+                    );
+                    self.log("PASS translated panel, settings and language switch");
+                    *flow = ControlFlow::Exit;
+                }
                 (31, Msg::Command(s)) if s == "qa-fixture" => {
                     self.step = 60;
-                    ui()?.evaluate_script(r#"window.render({game:false,updates:{current:'1.6.0',enabled:true,checking:false,ready:{tag:'v1.6.1',text:'Örnek güncelleme · Bu ekran yalnızca kurulum akışını göstermek için hazırlanmıştır.'}},openUpdate:true})"#)?;
+                    ui()?.evaluate_script(r#"window.render({game:false,updates:{current:'1.7.0',enabled:true,checking:false,ready:{tag:'v1.7.1',text:'Sample release notes for the update dialog.'}},openUpdate:true})"#)?;
                     let q = go();
                     thread::spawn(move || {
                         thread::sleep(Duration::from_millis(450));
@@ -144,7 +173,7 @@ impl Probe {
                 (61, Msg::Command(s)) if s == "qa-check-upgrade" => {
                     self.step = 62;
                     let q = go();
-                    ui()?.evaluate_script_with_callback(r#"(()=>{let d=document.querySelector('#upgrade'),b=document.querySelector('#updateInstall');const ready=d.open&&!b.disabled;window.render({game:true});const blocked=b.disabled;document.querySelector('#later').click();window.render({game:false,updates:{current:'1.6.0',enabled:true}});return ready&&blocked&&!d.open})()"#,move|s|{let _=q.send_event(Msg::Command(format!("qa-checked-upgrade-{s}")));})?;
+                    ui()?.evaluate_script_with_callback(r#"(()=>{let d=document.querySelector('#upgrade'),b=document.querySelector('#updateInstall');const ready=d.open&&!b.disabled;window.render({game:true});const blocked=b.disabled;document.querySelector('#later').click();window.render({game:false,updates:{current:'1.7.0',enabled:true}});return ready&&blocked&&!d.open})()"#,move|s|{let _=q.send_event(Msg::Command(format!("qa-checked-upgrade-{s}")));})?;
                 }
                 (62, Msg::Command(s)) if s == "qa-checked-upgrade-true" => {
                     self.log("PASS update dialog, defer and game guard");
@@ -315,9 +344,9 @@ impl Probe {
                     );
                     // Exercise suspension on a public page, outside the authentication flow.
                     self.step = 71;
-                    web.load_url(HOME)?;
+                    web.load_url(home())?;
                 }
-                (71, Msg::Page(url, false)) if url == HOME => {
+                (71, Msg::Page(url, false)) if url == home() => {
                     self.step = 72;
                     let q = go();
                     thread::spawn(move || {
@@ -326,7 +355,7 @@ impl Probe {
                     });
                 }
                 (72, Msg::Command(s)) if s == "qa-resume-checks" => {
-                    anyhow::ensure!(web.url()? == HOME, "unexpected login loop");
+                    anyhow::ensure!(web.url()? == home(), "unexpected login loop");
                     self.log("PASS return to home without login loop");
                     self.step = 22;
                     let _ = go().send_event(Msg::Game(true));
@@ -461,7 +490,7 @@ impl Probe {
                 (14, Msg::Command(s)) if s.starts_with("qa-store-") => {
                     self.step = 15;
                     let _ = go().send_event(Msg::Command(format!(
-                        "detail:https://chromewebstore.google.com/detail/{}?hl=tr",
+                        "detail:https://chromewebstore.google.com/detail/{}?hl=en",
                         store::SAMPLE
                     )));
                 }

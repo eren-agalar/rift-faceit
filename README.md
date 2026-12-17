@@ -1,109 +1,113 @@
 <p align="center"><img src="assets/rift.png" width="88" alt="Rift"></p>
 <h1 align="center">Rift</h1>
-<p align="center"><strong>FACEIT’te Chrome eklentilerini kullan, CS2’ye daha fazla RAM bırak.</strong><br>Windows x64 · Rust · WebView2 · MIT</p>
-<p align="center"><a href="https://github.com/eren-agalar/rift-faceit/releases/latest/download/Rift-Setup.exe"><strong>⬇ Rift-Setup.exe indir</strong></a>　·　<a href="https://github.com/eren-agalar/rift-faceit/releases/latest">Sürüm notları</a>　·　<a href="#olcum">RAM ölçümleri</a>　·　<a href="https://github.com/eren-agalar/rift-faceit/issues">Sorun bildir</a></p>
+<p align="center"><strong>Use Chrome extensions on FACEIT and leave more memory for CS2.</strong><br>Windows x64 · Rust · WebView2 · MIT</p>
+<p align="center"><a href="https://github.com/eren-agalar/rift-faceit/releases/latest/download/Rift-Setup.exe"><strong>⬇ Download Rift for Windows</strong></a>　·　<a href="https://github.com/eren-agalar/rift-faceit/releases/latest">Release notes</a>　·　<a href="#measurements">Memory tests</a>　·　<a href="https://github.com/eren-agalar/rift-faceit/issues">Report an issue</a></p>
 
-## Rift’i neden yaptık? 😄
+## Why we built Rift
 
-Kullandığımız FACEIT masaüstü uygulamasına istediğimiz Chrome eklentilerini kuramıyorduk. Üstelik uygulama bizim bilgisayarımızda fazla RAM tüketiyordu. Eklentiler için FACEIT’i tarayıcıda açtık. Bu kez de tarayıcı, özellikle CS2 açıkken, oyuna bırakmak istediğimiz belleği kullanıyordu.
+We couldn't install the Chrome extensions we wanted in the FACEIT desktop app. It also used more RAM than we wanted on our PC. Switching to a browser gave us extensions, but the browser still took up memory we wanted to leave available for CS2.
 
-**Rift’i tam da bu iki sorunu birlikte çözmek için yaptık. Asıl hedefimiz, FACEIT’te sevdiğimiz Chrome eklentilerini kullanırken RAM tüketimini düşük tutmak.** Kendi bilgisayarında sonucu görebilmen için CS2 açıkken Rift’in RAM kullanımını ölçen bir rapor ekledik.
+**Our main goal is to run compatible Chrome extensions on FACEIT while keeping RAM use low, especially during a match.** Rift includes a memory report so you can check what it actually uses on your machine.
 
-> **Ölçümler konusunda açık olalım.** Resmî istemci, tarayıcı ve Rift’i aynı koşullarda karşılaştırmadık. Her sistemde daha az bellek kullanacağına, belirli bir MB değerine veya FPS artışına söz veremeyiz. Aşağıda kendi testlerimizde RAM’in arttığı sonuçları da paylaşıyoruz.
+> We haven't benchmarked Rift, the official client and a browser under identical conditions. Memory savings depend on the page, your extensions and your system. Our [test results](#measurements) include a case where RAM use went up.
 
-![Rift paneli, FACEIT’i açma düğmesi ve uygulama içindeki Chrome Web Mağazası araması](docs/images/Rift-Onizleme.png)
+![Rift panel with FACEIT, extension controls and the Chrome Web Store search box](docs/images/preview.png)
 
-## 🚀 İlk kurulum
+## 🚀 Install and sign in
 
-1. Windows 10 veya 11 x64 üzerinde [Rift-Setup.exe](https://github.com/eren-agalar/rift-faceit/releases/latest/download/Rift-Setup.exe) dosyasını indir. İlk kurulumda açık olan eski Rift kopyalarını kapat. Kurulum konumunu seç.
-2. Başlat menüsünden **Rift**’i aç. İlk kullanımda doğrudan FACEIT’in **Oturum aç** ekranı gelir. Giriş yapmadan önce üst çubukta `accounts.faceit.com` yazdığını kontrol et. FACEIT güvenlik doğrulaması veya çerez tercihi gösterebilir. Oturumun açıksa FACEIT ana sayfası açılır.
-3. Sağ üstteki **Eklentiler** düğmesiyle Rift paneline geç. **Chrome Web Mağazası** bölümünde bir eklenti ara. Mağaza sayfasında üst çubuktan **Rift’e kur** seçeneğini kullan. Mağaza bağlantısını veya eklenti kimliğini de girebilirsin.
-4. Eklenti adını, erişeceği siteleri ve izinleri incele. Yalnızca güvendiğin eklentileri onayla. Panelden devre dışı bırakabilir veya kaldırabilirsin.
+1. Download [Rift-Setup.exe](https://github.com/eren-agalar/rift-faceit/releases/latest/download/Rift-Setup.exe) on Windows 10 or 11 x64. Close older copies of Rift. Check the file before running it.
+2. **Choose your language** when Setup opens. English is selected by default on a new installation. The installer and Rift support **English, Turkish, German, French, Spanish and Russian**.
+3. Select a folder and finish installation. Launch Rift from the Start menu. Rift opens FACEIT and uses the site's own sign-in button for visitors. Check that the toolbar shows `accounts.faceit.com` before entering credentials. FACEIT may ask for a security check or cookie preferences. If you're already signed in, you stay on the home page.
+4. Open **Extensions** in the top right to access the Rift panel. Choose **Settings and help → Language** to change languages, then restart Rift. The **Start screen** menu lets you start in the panel instead.
 
-**Başlangıç ekranını değiştirmek istersen** panelin altındaki **Başlangıç ekranı** menüsünden **Rift paneli** veya **FACEIT** seç. 1.6.1 mevcut seçimini korur. Panelden **FACEIT’i aç** düğmesi de aynı giriş adımlarını izler. **FACEIT’e dön** açık sayfanı korur.
+Rift requests your selected language from FACEIT and the Chrome Web Store. Websites, security prompts, third-party extensions and Windows dialogs may follow their own language preferences. GitHub release summaries are in English. A silent update keeps the selected language. An in-app update from the original 1.6 series retains Turkish until you change it.
 
-Rift, açılışta FACEIT’in Türkçe ana sayfasını yükler. Ziyaretçiler için görünen **Giriş yap** düğmesini bir kez kullanır. Oturum açma işlemini FACEIT yönetir. Bu yönlendirme kodu parola, çerez veya oturum anahtarlarını okumaz. Site tasarımı değişirse ya da sayfa geç yüklenirse **Giriş yap** düğmesine kendin basman gerekebilir.
+### Before you run Setup
 
-Rift, FACEIT sitesini uygulama içinde [Microsoft WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) ile gösterir. Ayrı bir Edge penceresi açman gerekmez. Görev Yöneticisi’nde `msedgewebview2.exe` süreçleri görmen normal. Çalışma zamanı eksikse Microsoft’un **Evergreen Runtime x64** paketini kur. Rift’in kurulum dosyası bu bileşeni içermez.
+Rift uses [Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) to display FACEIT inside its own window. You may see `msedgewebview2.exe` processes in Task Manager. If the runtime is missing, install Microsoft's Evergreen Runtime x64 separately.
 
-**İlk indirme için güvenlik bilgisi** — Windows kurulum dosyasında Authenticode imzası yok. Windows tanınmayan yayıncı uyarısı gösterebilir. İndirme adresini ve [sürüm notlarındaki](https://github.com/eren-agalar/rift-faceit/releases/latest) SHA-256 değerini kontrol et. Aşağıdaki [PowerShell komutunu](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash) indirme klasöründe çalıştır. Değerler uyuşmuyorsa dosyayı çalıştırma.
+**The installer has no Windows Authenticode signature.** Windows may display an unknown publisher warning. Check the download source and compare the [PowerShell file hash](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash) with the SHA-256 in the [release notes](https://github.com/eren-agalar/rift-faceit/releases/latest). If they differ, do not run the file.
 
 ```powershell
 Get-FileHash .\Rift-Setup.exe -Algorithm SHA256
 ```
 
-## 🧩 Eklentiler ve oyun modu
+## 🧩 Add an extension
 
-| Ne yapmak istiyorsun? | Rift’te nasıl çalışıyor? |
+Search by name in the **Chrome Web Store** section. You can also paste the extension's store link or ID. Open its listing, choose **Install in Rift**, review the permissions and select **Allow and install**. Enable, disable or remove it in the panel.
+
+Rift checks the CRX3 package signatures and extension ID. It supports compatible Manifest V3 extensions. Some Chrome APIs, toolbar features and sign-in methods may be unavailable. The Rift updater only updates Rift. Reinstall an extension to update it.
+
+**Only install extensions you trust.** They can read or change data on permitted pages. Signature checks do not establish how an extension will behave. If a page stops working, try disabling extensions and turning off **Limit ad and analytics scripts** before reloading.
+
+<details>
+<summary>See the permission review and extension performance screens</summary>
+
+![Extension permissions shown before installation](docs/images/review.png)
+![CPU and RAM samples for a test extension](docs/images/perf.png)
+
+</details>
+
+## 🎮 Check memory use during CS2
+
+| Feature | What it does |
 | --- | --- |
-| Eklenti kullanmak | Rift, mağazadan alınan CRX3 paketinin imzalarını ve kimliğini kontrol eder. Uyumlu Manifest V3 eklentilerini FACEIT profiline ekler. |
-| Hangi eklentinin yük oluşturduğunu görmek | **Performansı ölç** yaklaşık üç saniye arayla iki örnek alır. Yalnızca tek bir eklentiyle eşleştirilebilen işlemlere CPU ve RAM değeri yazar. Çizgi varsa ayrı ölçüm alınamamıştır. Sayfayla ortak çalışan betiklerin yükü bu satırda görünmeyebilir. |
-| CS2’ye geçmek | Rift `cs2.exe` çalıştığını algıladığında düşük bellek moduna geçer. Belirli sessiz videoları ve ana sayfadaki döngüsel tanıtım animasyonunu duraklatabilir. Pencereyi küçültmek de düşük bellek modunu etkinleştirir. |
-| Bellek kullanımını takip etmek | **CS2 RAM raporu** son oturumdaki örnekleri, ortalamayı ve en yüksek değeri gösterir. Rift kendi işlemini ve WebView2 alt süreçlerini sayar. CS2’nin belleği bu toplama girmez. |
+| Low memory mode | When Rift detects `cs2.exe` or you minimize Rift, it asks WebView2 to use less memory. Rift can pause certain muted videos and looping promotional animations in the background. |
+| CS2 RAM report | Tracks Rift and its WebView2 child processes. The report excludes CS2 and other apps. It shows the last sample, average, peak and sample count. |
+| Measure usage | Takes two samples about three seconds apart. Rift attributes CPU and RAM only to processes it can associate with one extension. A dash means no separate measurement was available. Scripts that share a page process may be missing from an extension's row. |
 
-**Uyumluluk sınırları** — WebView2’de tüm Chrome API’leri, araç çubuğu işlevleri ve oturum açma yöntemleri çalışmayabilir. Eklentiler RAM tüketimini artırabilir ve izinleri kapsamında sayfa içeriğini okuyabilir veya değiştirebilir. İmza kontrolü eklentinin davranışına güvence vermez. Rift’in güncelleyicisi eklentileri güncellemez. Sayfada bir sorun yaşarsan eklentileri devre dışı bırak. **Ayarlar ve yardım → Reklam ve ölçüm betiklerini sınırla** seçeneğini kapatıp sayfayı yenilemeyi de dene.
+**Try a comparison on your PC.** Use the same page and window state for two sessions of several minutes each. Disable extensions in the first session. Save the report before the next run, then enable only the extension you want to measure. Compare the average private physical RAM after the first minute. A brief low reading can rise again when you reopen the window, load content or run an extension. The different memory rows overlap, so don't add them together.
 
-<details>
-<summary><strong>İzin ekranını ve eklenti ölçümünü gör</strong></summary>
+<a id="measurements"></a>
+### What we measured
 
-![Kurulumu onaylamadan önce eklentinin istediği izinler](docs/images/Rift-Izinler.png)
-![Eklentinin ölçülebilen CPU ve RAM kullanımı](docs/images/Rift-Eklenti-Performansi.png)
+These are historical results from one Windows PC with eight logical processors. We compared **Rift 1.4 and 1.5**. These figures do not measure the current release.
 
-</details>
-
-<a id="olcum"></a>
-## 📊 RAM gerçekten ne kadar düşüyor?
-
-Kısa süreli en düşük değer yanıltıcı olabilir. Sayfa yüklenirken, bir eklenti çalışırken veya pencereyi yeniden açtığında bellek kullanımı artabilir. **CS2 RAM raporu** içindeki **özel fiziksel RAM** satırına ve yeterince uzun bir oturumda ilk dakika hariç ortalamaya bak. Ayrılmış bellek ve çalışma kümesi farklı ölçümlerdir. Bu satırları birbirine ekleme.
-
-Aşağıdaki sonuçlar bir bilgisayardaki **eski Rift 1.4 ve 1.5** denemelerinden. 1.6 serisi için doğrudan karşılaştırma yapmadık.
-
-| Ölçüm | Rift 1.4 | Rift 1.5 |
+| Measurement | Rift 1.4 | Rift 1.5 |
 | --- | ---: | ---: |
-| İlk ölçüm aralığında ortalama özel fiziksel RAM | 184,1 MiB | 203,1 MiB |
-| Yaklaşık 40. saniyedeki özel fiziksel RAM | 81,1 MiB | 76,1 MiB |
-| Toplam işlemci kapasitesindeki ortalama pay | %0,919 | %0,129 |
-| FACEIT ilk yükleme süresi, ortanca | 626 ms | 570,5 ms |
-| FACEIT içinde CS2 bölümüne geçiş, ortanca | 654 ms | 644,5 ms |
+| Average private physical RAM during the early sampling window | 184.1 MiB | 203.1 MiB |
+| Private physical RAM around 40 seconds | 81.1 MiB | 76.1 MiB |
+| Average share of total CPU capacity | 0.919% | 0.129% |
+| Median initial FACEIT load | 626 ms | 570.5 ms |
+| Median navigation to the CS2 section | 654 ms | 644.5 ms |
 
-**Başlangıçta ortalama RAM 19 MiB arttı.** Daha sonraki örneklerde yaklaşık 5 MiB düşüş gördük. İki anlık sonucu tüm maç boyunca beklememek gerek. Geçişteki 9,5 ms fark da ölçüm hassasiyetinin altında kaldı.
+**Early average RAM rose by 19 MiB.** The later samples were about 5 MiB lower. These short runs cannot predict memory use across a match. The 9.5 ms navigation difference was smaller than our sampling interval.
 
 <details>
-<summary>Bu sayıları nasıl ölçtük? Kendi bilgisayarımda nasıl karşılaştırırım?</summary>
+<summary>Test conditions and limitations</summary>
 
-CS2 açıkken her sürüm için iki kez yaklaşık 28 saniye boyunca iki saniyede bir örnek aldık. Sekiz mantıksal işlemcili Windows x64 bilgisayarda Türkçe ana sayfa arka plandaydı. Yeni, oturum açılmamış, eklentisiz profiller kullandık. Gerçek maçtaki FPS’yi ölçmedik.
+We ran two roughly 28-second sampling windows per version, collecting CPU and memory every two seconds with CS2 running. The Turkish FACEIT home page was in the background. Each run used a clean, signed-out profile without extensions. We did not measure in-game FPS.
 
-Yükleme ve geçiş için sürümleri sırayla altışar kez başlattık. İlk yüklemeyi uygulamanın başlangıcından WebView2 yükleme olayına kadar ölçtük. Tıklama sonrası hedef içeriği yaklaşık 30 ms aralıklarla aradık. 1.5’te en uzun CS2 bölümüne geçiş 1,83 saniyeydi.
-
-Kendi karşılaştırman için aynı sayfada ve aynı pencere durumunda birkaç dakikalık iki oturum dene. İlkinde eklentileri kapat, ikincisinde yalnızca ölçmek istediğin eklentiyi aç. İkinci denemeden önce ilk raporu kaydet. Aynı koşulları tekrarla ve ortalamaları karşılaştır.
+For navigation we alternated between the versions, starting each six times. Initial load ran from application startup to the WebView2 load event. After a click we looked for the destination content about every 30 ms. The longest transition to the CS2 section took 1.83 seconds in 1.5.
 
 </details>
 
-## 🔄 Uygulama içinden güncelleme
+## 🔄 Updates
 
-1.6.0 ile birlikte Rift, açıkken yaklaşık 12 saniye sonra ve ardından altı saatte bir GitHub’daki en son kararlı sürümü denetler. CS2 açıkken otomatik denetimi erteler. Yeni sürüm varsa imzalı sürüm bilgilerini denetler, kurulumu arka planda indirir ve boyutuyla SHA-256 özetini doğrular.
+Rift 1.6 and later check the latest stable GitHub release about 12 seconds after startup and every six hours while open. Automatic checks wait while CS2 runs. Rift verifies signed release information, downloads the installer in the background and checks its size and SHA-256 digest.
 
-**Daha sonra** ile erteleyebilirsin. **Kapat ve güncelle** seçeneği onayınla Rift’i kapatır, kurulumu başlatır ve başarılı kurulumdan sonra Rift’i yeniden açar. CS2 açıkken kurulum engellenir. Otomatik indirmeyi **Ayarlar ve yardım → GitHub’dan otomatik indir** bölümünden kapatabilir, **Güncellemeleri denetle** ile elle kontrol edebilirsin. 1.5 ve daha eski kopyalardan ilk geçiş için kurulum dosyasını bir kez çalıştır.
+Choose **Later** to defer or **Close and update** to install. The installer restarts Rift after a successful update. Installation is blocked while CS2 is running. Open **Settings and help** to disable automatic downloads or **Check for updates** manually. If you're on 1.5 or earlier, run Setup once to upgrade.
 
 <details>
-<summary>Örnek güncelleme ekranını gör</summary>
+<summary>Preview the update prompt</summary>
 
-Görsel, güncelleme iletişim kutusunun test sırasında alınmış bir örneğidir. [Yayımlanmış sürümleri buradan görebilirsin.](https://github.com/eren-agalar/rift-faceit/releases)
+The version and summary below are examples. See [published releases](https://github.com/eren-agalar/rift-faceit/releases) for available versions.
 
-![Güncellemenin özeti, erteleme ve kullanıcı onayı](docs/images/Rift-Guncelleme.png)
+![Rift update prompt with options to defer or install](docs/images/upgrade.png)
 
 </details>
 
-## 🔐 Veriler ve bağımsızlık
+## 🔐 Privacy and independence
 
-- **Yerel veriler** — Kurulumun varsayılan konumu `%LOCALAPPDATA%\Programs\Rift`. [WebView2 profilinde](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/user-data-folder) oturum çerezleri ve önbellek bulunabilir. Profiller, eklentiler, ayarlar, güncelleme dosyaları ve `Rift-CS2-RAM.md` varsayılan olarak `%LOCALAPPDATA%\Rift` altında tutulur. Özel konum için `RIFT_DATA_DIR` ortam değişkenine tam klasör yolu ver. Kaldırıcı bu verileri korur. Profil klasörünü başkalarıyla paylaşma.
-- **Ağ bağlantıları** — FACEIT ve sayfanın yüklediği hizmetler, mağaza için Google, güncellemeler için GitHub ile bağlantı kurulur. Rift, RAM raporunu geliştiriciye göndermez. WebView2, siteler ve kurduğun eklentiler kendi veri politikalarına tabidir.
-- **Bağımsız proje** — Rift, FACEIT veya Valve tarafından geliştirilmedi veya onaylanmadı. FACEIT Anti-Cheat’in yerini almaz. Oyun modunu açmak için Windows işlem listesini kontrol eder. Oyun dosyalarını değiştirmez. Platform kurallarını ve kullandığın eklentileri kendin değerlendir. Hesap güvenliği veya yaptırım konusunda garanti veremeyiz.
-- **Sorun bildirirken** — [Issues](https://github.com/eren-agalar/rift-faceit/issues) üzerinden Rift sürümünü, Windows ve WebView2 sürümünü, sorunu tekrarlama adımlarını paylaş. Çerezleri, erişim anahtarlarını ve kişisel bilgileri çıkar.
+- **Local files.** The default installation folder is `%LOCALAPPDATA%\Programs\Rift`. Rift stores the language selection beside the executable in `rift-language.txt`. Profiles, settings, extensions, update files and `Rift-CS2-RAM.md` live under `%LOCALAPPDATA%\Rift` unless you set `RIFT_DATA_DIR` to an absolute path. Uninstalling preserves that data folder. Your [WebView2 profile](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/user-data-folder) can contain sign-in cookies. Keep it private.
+- **Sign-in.** Rift looks for the visitor sign-in button on the FACEIT home page. Its routing code does not read passwords, cookies or session tokens. If the page changes or loads slowly, you may need to select the button yourself.
+- **Connections.** Rift connects to FACEIT and the services its pages load, Google for the store and GitHub for updates. Rift does not send memory reports to the developer. WebView2, websites and extensions have their own data policies.
+- **Independent project.** FACEIT and Valve do not develop or endorse Rift. Rift checks the Windows process list to detect CS2. It does not modify game files or replace FACEIT Anti-Cheat. Run Anti-Cheat separately where required. Review platform rules and any extensions you install. We cannot guarantee account safety or immunity from penalties.
+- **Support.** When [reporting an issue](https://github.com/eren-agalar/rift-faceit/issues), include the Rift, Windows and WebView2 versions, selected language and steps to reproduce. Remove personal details, cookies and access tokens.
 
-## 🛠 Kaynak kod ve lisans
+## 🛠 Build from source
 
-Windows x64 üzerinde Rust MSVC araç zinciri, Visual Studio C++ Build Tools ve Windows SDK ile derleyebilirsin. Setup üretmek için ayrıca Inno Setup 6 ve PowerShell 7 gerekir.
+Use Windows x64 with Rust MSVC, Visual Studio C++ Build Tools and the Windows SDK. Generating the installer also requires PowerShell 7 and Inno Setup 6.
 
 ```powershell
 cargo test --locked
@@ -111,6 +115,6 @@ cargo build --release --locked
 .\scripts\Build-Setup.ps1
 ```
 
-[MIT lisansı](LICENSE) · [Bağımlılıkların lisansları](THIRD-PARTY-NOTICES.txt) · [Paketleme ve güncelleme imzası](RELEASING.md) · [Güncelleyici kaynak kodu](src/update.rs)
+[MIT license](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.txt) · [Release and signing guide](RELEASING.md) · [Updater source](src/update.rs)
 
-MIT lisansı Rift’in kendi kodunu kapsar. FACEIT, CS2 ve Chrome adları ilgili sahiplerine aittir.
+The MIT license covers Rift's own code. FACEIT, CS2 and Chrome belong to their respective owners.

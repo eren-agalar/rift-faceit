@@ -36,7 +36,7 @@ fn positions(width: i32) -> [(i32, i32); 6] {
         (187, 225),
         (227, 265),
         (267, 305),
-        (width - 158, width - 24),
+        (width - 182, width - 24),
     ]
 }
 fn hit(w: i32, h: i32, x: i32, y: i32) -> Option<usize> {
@@ -404,7 +404,7 @@ unsafe fn paint(target: HDC, width: i32, height: i32, s: &State) {
                 );
                 text(
                     rect(left + 42, 0, right, 60),
-                    "Eklentiler",
+                    crate::i18n::t("extensions"),
                     14,
                     600,
                     0xfaf9f8,
@@ -425,8 +425,8 @@ unsafe fn paint(target: HDC, width: i32, height: i32, s: &State) {
     }
     if s.game {
         text(
-            rect(width_dip - 340, 0, width_dip - 175, 60),
-            "CS2  ·  Düşük bellek",
+            rect(width_dip - 380, 0, width_dip - 195, 60),
+            crate::i18n::t("low"),
             13,
             600,
             0x75acff,
@@ -435,7 +435,7 @@ unsafe fn paint(target: HDC, width: i32, height: i32, s: &State) {
         );
     }
     text(
-        rect(323, 0, width_dip - if s.game { 352 } else { 175 }, 60),
+        rect(323, 0, width_dip - if s.game { 392 } else { 195 }, 60),
         &s.host,
         13,
         400,

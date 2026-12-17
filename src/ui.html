@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="{{lang}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Rift</title>
 <style>
@@ -91,6 +91,11 @@ body:not(.menu) #measureMenu,body.menu #host{display:none}
 #updatePrefs{display:flex;align-items:center;gap:8px}
 #autoUpdates{accent-color:#ff6938;flex:none;width:16px;height:16px}
 #settings{max-height:calc(100vh - 72px);overflow:auto}
+#language{margin-left:14px;min-width:145px}#langNote{color:#ffad83}
+#settings h2{gap:12px;flex-wrap:wrap}#upgrade .row,footer{flex-wrap:wrap}#options,#install,#return,#extbtn{white-space:nowrap}
+#version{white-space:nowrap}#mode{width:auto;max-width:170px}
+@media(max-width:1050px){#version{display:none}header button{padding-inline:8px}#hero p{max-width:330px}}
+@media(max-width:910px){#deskbar,body.shopping #host,body.menu #host{display:none}}
 </style></head><body class="desk">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z"/></symbol>
@@ -101,15 +106,15 @@ body:not(.menu) #measureMenu,body.menu #host{display:none}
 <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
 </defs></svg>
 <header>
-<button class="mark" data-c="panel" title="Rift ana ekranı"><svg width="32" height="28" viewBox="30 50 195 155"><path fill="#ff763f" d="M47 60H220L173 137H128L154 95H68Z"/><path fill="#ff4d22" d="M35 199 91 112H136L80 199Z"/><path fill="#fff6ec" d="M112 154H166L204 199H148Z"/></svg>RIFT</button>
-<div class="div"></div><span id="deskbar">FACEIT için masaüstü istemcisi</span>
-<div id="nav"><button title="Geri" data-c="back"><svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button title="İleri" data-c="next"><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button><button title="Yenile" data-c="refresh"><svg class="i" viewBox="0 0 24 24"><path d="M20 4v6h-6M20 10a8 8 0 1 0 0 5"/></svg></button><button data-c="home" title="FACEIT ana sayfası"><svg class="i"><use href="#home"/></svg></button></div>
+<button class="mark" data-c="panel" title="{{panelHome}}"><svg width="32" height="28" viewBox="30 50 195 155"><path fill="#ff763f" d="M47 60H220L173 137H128L154 95H68Z"/><path fill="#ff4d22" d="M35 199 91 112H136L80 199Z"/><path fill="#fff6ec" d="M112 154H166L204 199H148Z"/></svg>RIFT</button>
+<div class="div"></div><span id="deskbar">{{tagline}}</span>
+<div id="nav"><button title="{{back}}" data-c="back"><svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button title="{{forward}}" data-c="next"><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button><button title="{{refresh}}" data-c="refresh"><svg class="i" viewBox="0 0 24 24"><path d="M20 4v6h-6M20 10a8 8 0 1 0 0 5"/></svg></button><button data-c="home" title="{{home}}"><svg class="i"><use href="#home"/></svg></button></div>
 <span id="host">faceit.com</span>
-<button id="options" class="push" onclick="document.querySelector('#settings').showModal()"><svg class="i"><use href="#info"/></svg>Ayarlar ve yardım</button>
-<button id="measureMenu">Performansı ölç</button>
-<button id="return" class="push" data-c="faceit">FACEIT’e dön</button>
-<button id="install" data-c="install"><svg class="i"><use href="#ext"/></svg>Rift’e kur</button>
-<button id="extbtn" data-c="panel"><svg class="i"><use href="#ext"/></svg>Eklentiler</button><div id="progress"></div>
+<button id="options" class="push" onclick="document.querySelector('#settings').showModal()"><svg class="i"><use href="#info"/></svg>{{settings}}</button>
+<button id="measureMenu">{{measure}}</button>
+<button id="return" class="push" data-c="faceit">{{returnSite}}</button>
+<button id="install" data-c="install"><svg class="i"><use href="#ext"/></svg>{{installRift}}</button>
+<button id="extbtn" data-c="panel"><svg class="i"><use href="#ext"/></svg>{{extensions}}</button><div id="progress"></div>
 </header>
 <main>
 <div class="hero">
@@ -143,55 +148,61 @@ body:not(.menu) #measureMenu,body.menu #host{display:none}
 </g>
 <g stroke="#fba47a" stroke-width="1.5"><path d="M223 224h12m-6-6v12M645 78h12m-6-6v12M565 269h10m-5-5v10M300 53h12m-6-6v12"/></g>
 </g></svg>
-<div><h1>FACEIT<b>//</b></h1><p>Oturum aç, maçlarını takip et ve eklentilerini kendi profilinde kullan.</p><button class="primary" data-c="faceit"><svg class="i" viewBox="0 0 24 24"><path d="M6 3v18l15-9Z"/></svg><span id="open">FACEIT’i aç</span></button></div>
+<div><h1>FACEIT<b>//</b></h1><p>{{intro}}</p><button class="primary" data-c="faceit"><svg class="i" viewBox="0 0 24 24"><path d="M6 3v18l15-9Z"/></svg><span id="open">{{openSite}}</span></button></div>
 </div>
 <div class="grid">
-<section><h2><svg class="i"><use href="#ext"/></svg>Rift eklentileri <span class="num" id="number">0</span></h2>
-<p id="desc">Mağazadan kurduğun eklentileri burada açıp kapatabilir ve kaldırabilirsin.</p>
-<div id="rows"></div><div class="row"><button class="outline" data-c="sync">Listeyi yenile</button><button class="measure" id="measureButton" disabled>Performansı ölç</button><span class="muted push" id="enabled"></span></div></section>
-<section><h2><svg class="i"><use href="#browser"/></svg>Chrome Web Mağazası</h2>
-<p>Mağazada eklentiyi aç ve üst çubuktaki <strong>Rift’e kur</strong> düğmesine bas. Bağlantı veya kimlikle de kurabilirsin.</p>
-<div class="search"><input id="term" type="text" autocomplete="off" spellcheck="false" placeholder="Eklenti adı, bağlantı veya kimlik" aria-label="Eklenti adı, bağlantı veya kimlik" maxlength="2048"><button id="submit">Ara</button></div>
+<section><h2><svg class="i"><use href="#ext"/></svg>{{myExtensions}} <span class="num" id="number">0</span></h2>
+<p id="desc">{{empty}}</p>
+<div id="rows"></div><div class="row"><button class="outline" data-c="sync">{{sync}}</button><button class="measure" id="measureButton" disabled>{{measure}}</button><span class="muted push" id="enabled"></span></div></section>
+<section><h2><svg class="i"><use href="#browser"/></svg>{{store}}</h2>
+<p>{{storeTip}}</p>
+<div class="search"><input id="term" type="text" autocomplete="off" spellcheck="false" placeholder="{{placeholder}}" aria-label="{{placeholder}}" maxlength="2048"><button id="submit">{{search}}</button></div>
 <div id="status" role="status"></div></section>
 </div>
-<footer><div id="startup"><label for="mode">Başlangıç ekranı</label><select id="mode"><option value="desk">Rift paneli</option><option value="faceit">FACEIT</option></select></div><span id="game" hidden style="color:#ffac75">CS2 · Düşük bellek</span><button id="memoryButton"><svg class="i" viewBox="0 0 24 24"><path d="M3 4v16h18M7 16v-4m6 4V6m6 10V9"/></svg>CS2 RAM raporu</button><span id="version">Rift 1.6 &nbsp; · &nbsp; Bağımsız istemci</span></footer>
+<footer><div id="startup"><label for="mode">{{startup}}</label><select id="mode"><option value="desk">{{panel}}</option><option value="faceit">FACEIT</option></select></div><span id="game" hidden style="color:#ffac75">{{low}}</span><button id="memoryButton"><svg class="i" viewBox="0 0 24 24"><path d="M3 4v16h18M7 16v-4m6 4V6m6 10V9"/></svg>{{ram}}</button><span id="version">Rift {{version}} &nbsp; · &nbsp; {{independent}}</span></footer>
 </main>
 <dialog id="perf" aria-labelledby="perfTitle">
-<h2 id="perfTitle">Eklenti performansı<button id="endPerf">Kapat</button></h2>
+<h2 id="perfTitle">{{usage}}<button id="endPerf">{{close}}</button></h2>
 <p id="perfState" role="status"></p>
 <div id="metrics"></div>
-<p class="foot">CPU yüzdesi tüm işlemci kapasitesine göre hesaplanır. RAM son örnekteki özel fiziksel bellektir. Sayfayla birlikte çalışan betikler ve bazı arka plan işlemleri tek bir eklentiye ayrılamaz. Çizgi, ayrı ölçüm yapılamadığını gösterir.</p>
-<div class="row"><small id="perfTime"></small><button class="measure push" id="repeatPerf">Yeniden ölç</button></div>
+<p class="foot">{{perfTip}}</p>
+<div class="row"><small id="perfTime"></small><button class="measure push" id="repeatPerf">{{again}}</button></div>
 </dialog>
-<dialog id="memory"><h2>CS2 açıkken Rift <button onclick="this.closest('dialog').close()">Kapat</button></h2><div id="report"></div><p class="where" id="reportLocation"></p></dialog>
-<dialog id="review"><h2 id="name"></h2><p id="source" class="muted"></p><h3>İstenen izinler ve siteler</h3><pre id="perms"></pre><p>Bir eklenti, izin verilen sayfalardaki bilgileri okuyabilir ve değiştirebilir. Yalnızca güvendiğin eklentilere izin ver.</p><div class="row"><button id="cancel" autofocus>Vazgeç</button><button id="accept">İzin ver ve kur</button></div></dialog>
+<dialog id="memory"><h2>{{gameReport}} <button onclick="this.closest('dialog').close()">{{close}}</button></h2><div id="report"></div><p class="where" id="reportLocation"></p></dialog>
+<dialog id="review"><h2 id="name"></h2><p id="source" class="muted"></p><h3>{{requested}}</h3><pre id="perms"></pre><p>{{warning}}</p><div class="row"><button id="cancel" autofocus>{{cancel}}</button><button id="accept">{{allow}}</button></div></dialog>
 <dialog id="upgrade" aria-labelledby="upgradeHeading">
 <div id="updateLabel">RIFT</div>
-<h2 id="upgradeHeading">Güncelleme hazır</h2>
+<h2 id="upgradeHeading">{{upgrade}}</h2>
 <p id="updateText"></p>
 <p id="updateNotice"></p>
-<div class="row"><button id="later" autofocus>Daha sonra</button><button class="primary" id="updateInstall">Kapat ve güncelle</button></div>
+<div class="row"><button id="later" autofocus>{{later}}</button><button class="primary" id="updateInstall">{{doUpdate}}</button></div>
 </dialog>
-<dialog id="settings"><h2>Rift ayarları ve yardım<button onclick="this.closest('dialog').close()">Kapat</button></h2>
+<dialog id="settings"><h2>{{help}}<button onclick="this.closest('dialog').close()">{{close}}</button></h2>
+<label for="language">{{language}}</label>
+<select id="language" aria-describedby="langNote"><option value="en">English</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="ru">Русский</option></select>
+<p id="langNote">{{restart}}</p>
 <p id="versionStatus" role="status"></p>
-<button id="updateCheck" class="outline">Güncellemeleri denetle</button>
-<label id="updatePrefs"><input type="checkbox" id="autoUpdates"> GitHub’dan otomatik indir</label>
-<p>Kurulumu sen onaylarsın. CS2 açıkken otomatik kontrol ve kurulum bekler.</p>
-<p><strong>Mağazada ara.</strong> Bir ad yazıp Ara’ya bas. Boş aramada FACEIT sonuçları açılır. Eklentiyi seçip Rift’in üst çubuğundaki <strong>Rift’e kur</strong> düğmesine bas. İzinleri kontrol et ve kurulumu onayla.</p>
-<p>Etkin eklentiler FACEIT profilinde çalışır. Varsa Menü düğmesi eklenti sayfasını açar. Bazı Chrome işlevleri ve tarayıcı araç çubuğuna bağlı özellikler çalışmayabilir. Güncellemek için yeniden kur.</p>
-<p>CS2 çalışırken veya pencere simge durumundayken Rift otomatik olarak düşük bellek moduna geçer. CS2 açıkken bellek ölçümlerini veri klasöründeki Rift-CS2-RAM.md dosyasına kaydeder.</p>
-<p><label style="display:flex;gap:8px;align-items:center;color:white"><input type="checkbox" id="lite" style="flex:none;width:16px;height:16px;accent-color:#ff6938"> Reklam ve ölçüm betiklerini sınırla</label>FACEIT’te bazı üçüncü taraf betiklerini yüklemez. Uyumluluk sorunu yaşarsan kapatıp sayfayı yenile.</p>
-<p>Rift resmî bir FACEIT ürünü değildir. Gereken maçlarda FACEIT Anti-Cheat ayrıca çalışmalıdır.</p>
-<p>Veri konumu<br><code id="path"></code></p></dialog>
+<button id="updateCheck" class="outline">{{check}}</button>
+<label id="updatePrefs"><input type="checkbox" id="autoUpdates"> {{auto}}</label>
+<p>{{confirmUpdate}}</p>
+<p>{{searchHelp}}</p>
+<p>{{extensionHelp}}</p>
+<p>{{ramHelp}}</p>
+<p><label style="display:flex;gap:8px;align-items:center;color:white"><input type="checkbox" id="lite" style="flex:none;width:16px;height:16px;accent-color:#ff6938"> {{limit}}</label>{{limitHelp}}</p>
+<p>{{notice}}</p>
+<p>{{path}}<br><code id="path"></code></p></dialog>
 <div id="toast" role="status"></div>
 <script>
 const $=s=>document.querySelector(s),send=c=>window.ipc.postMessage(c);
 for(let i=16;i>0;i--){const obj=document.createElementNS("http://www.w3.org/2000/svg","use");obj.setAttribute("href","#sig");obj.setAttribute("transform","translate("+(-i*.2)+" "+i+")");$('#extrude').appendChild(obj)}
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(b)send(b.dataset.c)});
 $('#lite').onchange=()=>send($('#lite').checked?'lite-on':'lite-off');
+const language=$('#language');
+language.value=document.documentElement.lang;
+language.onchange=()=>send('lang:'+language.value);
 $('#mode').onchange=()=>send('mode:'+$('#mode').value);
 const input=$('#term'), review=$('#review');
-input.oninput=()=>$('#submit').textContent=/^https:|^[a-p]{32}$/i.test(input.value.trim())?'Kur':'Ara';
+input.oninput=()=>$('#submit').textContent=/^https:|^[a-p]{32}$/i.test(input.value.trim())?L.install:L.search;
 $('#submit').onclick=()=>send('find:'+input.value.trim());
 input.onkeydown=e=>{if(e.key==='Enter')$('#submit').click()};
 for(const action of ['accept','cancel'])$('#'+action).onclick=()=>{review.close();send(action)};
@@ -208,7 +219,7 @@ function showReport(text){
  lastReport=text;
  const panel=$('#report');panel.replaceChildren();
  function paragraph(s){const p=document.createElement('p');p.textContent=s;panel.append(p)}
- if(!text){paragraph('Henüz ölçüm yok. Rift ve CS2 aynı anda açıkken ölçüm otomatik başlar. Son oturumun ortalaması ve en yüksek değeri burada görünür.');return}
+ if(!text){paragraph(L.noReport);return}
  const table=document.createElement('table');
  for(const line of text.replaceAll('**','').split('\n').map(x=>x.trim())){
     if(!line||line.startsWith('#')||line.startsWith('|---'))continue;
@@ -222,18 +233,18 @@ function showReport(text){
 }
 const perf=$('#perf'), quick=$('#measureMenu'), measureBtn=$('#measureButton');
 let measurement=null, measuring=false, openFromMenu=false, menuResult=false, names=new Map();
-const decimal=(n,d=1)=>Number.isFinite(n)?n.toFixed(d).replace('.',','):'—';
+const decimal=(n,d=1)=>Number.isFinite(n)?n.toLocaleString(document.documentElement.lang,{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false}):'—';
 function drawPerf(){
   const r=measurement, msg=$('#perfState'), host=$('#metrics');
-  quick.textContent=measuring?'Ölçülüyor…':menuResult?'Sonucu göster':'Performansı ölç';
+  quick.textContent=measuring?L.measuring:menuResult?L.result:L.measure;
   quick.disabled=measuring;
   $('#repeatPerf').disabled=measuring;
   if(!perf.open)return;
   host.replaceChildren();
   $('#perfTime').textContent='';
-  if(measuring||!r){msg.textContent='CPU ve RAM örnekleri alınıyor. Bu işlem yaklaşık üç saniye sürer.';return}
+  if(measuring||!r){msg.textContent=L.sampling;return}
   if(r.error){msg.textContent=r.error;return}
-  msg.textContent=r.rows.length?'Ayrı işlem bulunmayan eklentileri kendi menülerinden de ölçebilirsin.':'Etkin eklenti bulunamadı.';
+  msg.textContent=r.rows.length?L.retryMenu:L.inactive;
   const table=document.createElement('table');
   const add=(texts,header=false,external=false)=>{
     const tr=table.insertRow();
@@ -242,13 +253,13 @@ function drawPerf(){
       const el=document.createElement(header?'th':'td');el.textContent=text;tr.appendChild(el)
     }
   };
-  add(['Kaynak','İşlem','CPU (%)','RAM (MiB)'],true);
+  add([L.source,L.processes,'CPU (%)','RAM (MiB)'],true);
   const row=(name,v,ext=false)=>add([name,v.count||'—',decimal(v.cpu,3),decimal(v.ram)],false,ext);
   for(const v of r.rows)row(names.get(v.id)||v.id,v,true);
-  if(r.shared?.count)row('Paylaşılan eklenti işlemleri',r.shared);
-  if(r.site?.count)row('Site, panel ve diğer sayfalar',r.site);
+  if(r.shared?.count)row(L.shared,r.shared);
+  if(r.site?.count)row(L.other,r.site);
   host.appendChild(table);
-  $('#perfTime').textContent=decimal(r.seconds)+' saniyelik ölçüm';
+  $('#perfTime').textContent=decimal(r.seconds)+' '+L.seconds;
 }
 function startPerf(){
   if(measuring)return;
@@ -268,12 +279,12 @@ function renderUpdate(){
  if(!v)return;
  $('#autoUpdates').checked=v.enabled;
  $('#updateCheck').disabled=v.checking;
- $('#updateCheck').textContent=v.ready?'Güncellemeyi göster':'Güncellemeleri denetle';
+ $('#updateCheck').textContent=v.ready?L.showUpdate:L.check;
  $('#versionStatus').textContent='Rift '+v.current+(v.status?' · '+v.status:'');
  if(!v.ready){if(upgrade.open)upgrade.close();return}
  $('#updateLabel').textContent='RIFT   '+v.current+'   →   '+v.ready.tag;
  $('#updateText').textContent=v.ready.text;
- $('#updateNotice').textContent=gameActive?'Kurmak için önce CS2’yi kapat.':'İndirme tamamlandı ve imza doğrulandı. Onayladığında Rift kapanacak, güncellenecek ve yeniden açılacak.';
+ $('#updateNotice').textContent=gameActive?L.closeGame:L.verified;
  $('#updateInstall').disabled=gameActive;
 }
 $('#later').onclick=()=>upgrade.close();
@@ -301,11 +312,12 @@ window.render=x=>{
    openFromMenu=false;menuResult=false;
    if(!perf.open)perf.showModal();drawPerf();
  }
- if('panel'in x){$('#toast').style.display='none';document.body.classList.toggle('desk',x.panel);document.body.classList.toggle('shopping',!!x.shop);document.body.classList.toggle('menu',!!x.menu);if(x.loaded)$('#open').textContent="FACEIT’e dön"}
+ if('panel'in x){$('#toast').style.display='none';document.body.classList.toggle('desk',x.panel);document.body.classList.toggle('shopping',!!x.shop);document.body.classList.toggle('menu',!!x.menu);if(x.loaded)$('#open').textContent=L.returnSite}
  if(x.host)$('#host').textContent=x.host;
  if('loading'in x)document.body.classList.toggle('loading',x.loading);
  if('game'in x)$('#game').hidden=!x.game;
  if('lite'in x)$('#lite').checked=x.lite;
+ if(x.language)language.value=x.language;
  if(x.mode)$('#mode').value=x.mode;
  if(x.path){$('#path').textContent=x.path;$('#reportLocation').textContent=x.path+'\\Rift-CS2-RAM.md'}
  if('report'in x)showReport(x.report);
@@ -316,7 +328,7 @@ window.render=x=>{
  if(x.review){
    $('#status').textContent='';
    $('#name').textContent=x.review.name;
-   $('#perms').textContent=x.review.permissions.split(', ').map(v=>({storage:'storage  ·  Eklenti verilerini saklama',clipboardWrite:'clipboardWrite  ·  Panoya yazma',clipboardRead:'clipboardRead  ·  Panoyu okuma',tabs:'tabs  ·  Sekme bilgilerine erişim','<all_urls>':'<all_urls>  ·  Tüm sitelere erişim',cookies:'cookies  ·  Çerezlere erişim'}[v]||v)).join('\n')||'Manifestte ek izin belirtilmemiş.';
+   $('#perms').textContent=x.review.permissions.split(', ').map(v=>{const labels={storage:L.storeData,clipboardWrite:L.writeClip,clipboardRead:L.readClip,tabs:L.tabs,'<all_urls>':L.sites,cookies:L.cookies};return Object.hasOwn(labels,v)?v+'  ·  '+labels[v]:v}).join('\n')||L.noPerm;
    $('#source').textContent=x.review.source;
    if($('#settings').open)$('#settings').close();
    review.showModal();
@@ -325,14 +337,14 @@ window.render=x=>{
   names=new Map(x.list.map(a=>[a.id,a.name]));
   measureBtn.disabled=!x.list.some(a=>a.on);
   if(perf.open)drawPerf();
-  $('#desc').hidden=!!x.list.length;$('#rows').replaceChildren();$('#enabled').textContent=x.list.length?x.list.filter(a=>a.on).length+' etkin':'';$('#number').textContent=x.list.length;
+  $('#desc').hidden=!!x.list.length;$('#rows').replaceChildren();$('#enabled').textContent=x.list.length?x.list.filter(a=>a.on).length+' '+L.activeCount:'';$('#number').textContent=x.list.length;
   for(const a of x.list){
    let el=document.createElement('div');el.className='entry';
-   el.innerHTML='<div class="ename"><span></span><small></small></div><button class="toggle" role="switch"></button><button class="del" title="Kaldır"><svg class="i"><use href="#trash"/></svg></button>';
-   el.querySelector('span').textContent=a.name;el.querySelector('small').textContent=a.on?'Etkin':'Devre dışı';
+   el.innerHTML='<div class="ename"><span></span><small></small></div><button class="toggle" role="switch"></button><button class="del" ><svg class="i"><use href="#trash"/></svg></button>';
+   el.querySelector('span').textContent=a.name;el.querySelector('small').textContent=a.on?L.enabled:L.disabled;
    let t=el.querySelector('.toggle');t.setAttribute('aria-checked',String(a.on));t.setAttribute('aria-label',a.name);t.dataset.c="toggle:"+a.id;
-   if(a.menu&&a.on){let b=document.createElement('button');b.className='menu-btn';b.textContent='Menü';b.dataset.c='menu:'+a.id;el.insertBefore(b,t)}
-   el.querySelector('.del').dataset.c="remove:"+a.id;$('#rows').append(el);
+   if(a.menu&&a.on){let b=document.createElement('button');b.className='menu-btn';b.textContent=L.menu;b.dataset.c='menu:'+a.id;el.insertBefore(b,t)}
+   el.querySelector('.del').title=L.remove;el.querySelector('.del').dataset.c="remove:"+a.id;$('#rows').append(el);
   }
  }
  if(x.message||x.error){let t=$('#toast');t.textContent=x.message||x.error;t.className=x.error?'error':'';t.style.display='block';clearTimeout(timeout);timeout=setTimeout(()=>t.style.display='none',x.error&&document.body.classList.contains('desk')?8000:3000)}

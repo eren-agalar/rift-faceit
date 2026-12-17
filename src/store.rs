@@ -30,8 +30,7 @@ pub fn id(input: &str) -> Result<String> {
     if valid(s) {
         return Ok(s.to_owned());
     }
-    let err =
-        "Önce mağazada bir eklentinin ayrıntı sayfasını aç veya geçerli bir mağaza bağlantısı gir.";
+    let err = crate::i18n::t("badLink");
     let url = Url::parse(s).context(err)?;
     ensure!(is_store(&url), err);
     let parts: Vec<_> = url.path().trim_matches('/').split('/').collect();
@@ -44,13 +43,13 @@ pub fn search(text: &str) -> Result<String> {
     let s = text.trim();
     ensure!(
         s.chars().count() <= 100 && !matches!(s, "." | "..") && !s.contains(['/', ':', '\\']),
-        "Bir eklenti adı, 32 harfli kimlik veya Chrome Web Mağazası bağlantısı gir."
+        crate::i18n::t("badQuery")
     );
     let mut url = Url::parse("https://chromewebstore.google.com/search")?;
     url.path_segments_mut()
         .unwrap()
         .push(if s.is_empty() { "faceit" } else { s });
-    url.query_pairs_mut().append_pair("hl", "tr");
+    url.query_pairs_mut().append_pair("hl", crate::i18n::code());
     Ok(url.into())
 }
 
@@ -84,15 +83,16 @@ fn download(key: &str) -> Result<Vec<u8>> {
         ])
         .send()
         .map_err(|e| e.without_url())
-        .context("Google indirme hizmetine bağlanılamadı.")?;
+        .context(crate::i18n::t("network"))?;
     ensure!(
         response.status().as_u16() == 200,
-        "Mağaza bu paketi sunmadı ({}). Kimliği ve mağaza bağlantısını kontrol et.",
+        "{} ({})",
+        crate::i18n::t("unavailable"),
         response.status()
     );
     let mut bytes = Vec::new();
     response.take(MAX + 1).read_to_end(&mut bytes)?;
-    ensure!(bytes.len() as u64 <= MAX, "İndirme 48 MB sınırını aşıyor.");
+    ensure!(bytes.len() as u64 <= MAX, crate::i18n::t("size"));
     Ok(bytes)
 }
 
@@ -232,27 +232,30 @@ fn safe_name(path: &str) -> bool {
     })
 }
 fn unpack(folder: &Path, bytes: &[u8], key: &str) -> Result<()> {
-    let (data, public) = verify(bytes, key)
-        .context("Mağaza imzası, geliştirici imzası veya eklenti kimliği doğrulanamadı.")?;
+    let (data, public) = verify(bytes, key).context(crate::i18n::t("signature"))?;
     let mut zip = zip::ZipArchive::new(Cursor::new(data))?;
-    ensure!(zip.len() <= 10000, "Paket çok fazla dosya içeriyor.");
+    ensure!(zip.len() <= 10000, crate::i18n::t("badPackage"));
     let mut left = 128 * 1024 * 1024u64;
     for i in 0..zip.len() {
         let mut entry = zip.by_index(i)?;
         ensure!(
             !entry.is_symlink() && safe_name(entry.name()),
-            "Paket güvenli olmayan dosya yolu içeriyor."
+            crate::i18n::t("badPackage")
         );
         if entry.name().starts_with("_metadata/") || entry.is_dir() {
             continue;
         }
-        let out = folder.join(entry.enclosed_name().context("Geçersiz paket yolu.")?);
+        let out = folder.join(
+            entry
+                .enclosed_name()
+                .context(crate::i18n::t("badPackage"))?,
+        );
         fs::create_dir_all(out.parent().unwrap())?;
         let mut file = fs::File::create_new(out)?;
         let n = entry.size();
         ensure!(
             n <= left && io::copy(&mut entry.by_ref().take(n + 1), &mut file)? == n,
-            "Paket boyutu geçersiz veya açılmış boyut 128 MB üzerinde."
+            crate::i18n::t("unpack")
         );
         left -= n;
     }
@@ -261,7 +264,7 @@ fn unpack(folder: &Path, bytes: &[u8], key: &str) -> Result<()> {
     let mut manifest: Value =
         serde_json::from_str(fs::read_to_string(&file)?.trim_start_matches('\u{feff}'))?;
     if let Some(k) = manifest["key"].as_str() {
-        ensure!(k == public, "Paketin anahtarı uyuşmuyor.")
+        ensure!(k == public, crate::i18n::t("badPackage"))
     }
     manifest["key"] = Value::String(public);
     fs::write(file, serde_json::to_vec(&manifest)?)?;

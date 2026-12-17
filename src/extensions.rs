@@ -17,23 +17,25 @@ fn api(view: &WebView) -> Result<ICoreWebView2Profile7> {
 pub fn manifest(folder: &Path) -> Result<(String, String)> {
     let file = folder.join("manifest.json");
     if fs::metadata(&file)
-        .context("Klasörün içinde manifest.json bulunamadı.")?
+        .context(crate::i18n::t("manifest"))?
         .len()
         > 2_000_000
     {
-        bail!("manifest.json çok büyük.")
+        bail!(crate::i18n::t("manifest"))
     }
     let raw = fs::read_to_string(file)?;
     let data: Value = serde_json::from_str(raw.trim_start_matches('\u{feff}'))
-        .context("Geçersiz manifest.json")?;
+        .context(crate::i18n::t("manifest"))?;
     if data["manifest_version"].as_u64() != Some(3) {
-        bail!("Manifest V3 kullanan bir Chrome eklentisi seçin.")
+        bail!(crate::i18n::t("mv3"))
     }
     let name = data["name"]
         .as_str()
         .filter(|s| !s.trim().is_empty())
-        .context("Eklenti adı eksik.")?;
-    let ver = data["version"].as_str().context("Sürüm bilgisi eksik.")?;
+        .context(crate::i18n::t("manifest"))?;
+    let ver = data["version"]
+        .as_str()
+        .context(crate::i18n::t("manifest"))?;
     let mut scopes = vec![];
     for key in [
         "permissions",
@@ -64,7 +66,7 @@ pub fn add(view: &WebView, folder: &Path, tx: SendTo) -> Result<()> {
             res.and_then(|_| unsafe { ext.ok_or_else(windows::core::Error::empty)?.Id(&mut id) });
         let _ = tx.send_event(match result {
             Ok(()) => Msg::Added(take_pwstr(id)),
-            Err(e) => Msg::Error(format!("Eklenti bu WebView2 sürümüyle yüklenemedi. {e}")),
+            Err(e) => Msg::Error(format!("{} {e}", crate::i18n::t("loadError"))),
         });
         Ok(())
     }));
@@ -78,7 +80,7 @@ pub fn query(view: &WebView, tx: SendTo, action: Option<(String, bool)>) -> Resu
     let cb = ProfileGetBrowserExtensionsCompletedHandler::create(Box::new(move |res, list| {
         let work = || -> Result<()> {
             res?;
-            let list = list.context("Eklentiler okunamadı.")?;
+            let list = list.context(crate::i18n::t("listError"))?;
             let mut n = 0;
             let mut rows = vec![];
             unsafe {
@@ -108,9 +110,9 @@ pub fn query(view: &WebView, tx: SendTo, action: Option<(String, bool)>) -> Resu
                             let cb = BrowserExtensionRemoveCompletedHandler::create(Box::new(
                                 move |r| {
                                     let _ = proxy.send_event(if r.is_ok() {
-                                        Msg::Changed("Eklenti kaldırıldı.")
+                                        Msg::Changed(crate::i18n::t("removed"))
                                     } else {
-                                        Msg::Error("Kaldırma başarısız.".into())
+                                        Msg::Error(crate::i18n::t("removeError").into())
                                     });
                                     Ok(())
                                 },
@@ -120,9 +122,9 @@ pub fn query(view: &WebView, tx: SendTo, action: Option<(String, bool)>) -> Resu
                             let cb = BrowserExtensionEnableCompletedHandler::create(Box::new(
                                 move |r| {
                                     let _ = proxy.send_event(if r.is_ok() {
-                                        Msg::Changed("Eklenti durumu değişti.")
+                                        Msg::Changed(crate::i18n::t("changed"))
                                     } else {
-                                        Msg::Error("Durum değiştirilemedi.".into())
+                                        Msg::Error(crate::i18n::t("changeError").into())
                                     });
                                     Ok(())
                                 },
@@ -135,7 +137,7 @@ pub fn query(view: &WebView, tx: SendTo, action: Option<(String, bool)>) -> Resu
                 }
             }
             if action.is_some() {
-                bail!("Eklenti artık listede yok.")
+                bail!(crate::i18n::t("missing"))
             }
             let _ = tx.send_event(Msg::List(Value::Array(rows)));
             Ok(())

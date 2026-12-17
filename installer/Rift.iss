@@ -23,13 +23,21 @@ UninstallDisplayIcon={app}\Rift.exe
 CloseApplications=no
 RestartApplications=no
 PrivilegesRequired=lowest
+ShowLanguageDialog=yes
+LanguageDetectionMethod=none
+UsePreviousLanguage=yes
 #ifdef SmokeTest
 Uninstallable=no
 UsePreviousAppDir=no
 #endif
 
 [Languages]
-Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"
+Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
+Name: "de"; MessagesFile: "compiler:Languages\German.isl"
+Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [Files]
 Source: "{#BinDir}\rift.exe"; DestDir: "{app}"; DestName: "Rift.exe"; Flags: ignoreversion
@@ -49,10 +57,29 @@ Filename: "{app}\Rift.exe"; Description: "{cm:LaunchProgram,Rift}"; Flags: nowai
 Filename: "{app}\Rift.exe"; Flags: nowait; Check: IsRiftUpdate
 #endif
 
+[UninstallDelete]
+Type: files; Name: "{app}\rift-language.txt"
+
 [Code]
 function IsRiftUpdate: Boolean;
 begin
   Result := ExpandConstant('{param:RIFTUPDATE|0}') = '1';
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Target, Locale: String;
+begin
+  if CurStep <> ssPostInstall then Exit;
+  Target := ExpandConstant('{app}\rift-language.txt');
+  Locale := ActiveLanguage;
+  if IsRiftUpdate then begin
+    if FileExists(Target) then Exit;
+    { Upgrading the Turkish-only 1.6 series without showing Setup. }
+    Locale := 'tr';
+  end;
+  if not SaveStringToFile(Target, AnsiString(Locale), False) then
+    RaiseException(SetupMessage(msgErrorCreatingTemp) + ' ' + Target);
 end;
 
 function IsInitialSetup: Boolean;

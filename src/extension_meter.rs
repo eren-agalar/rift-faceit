@@ -28,8 +28,6 @@ use wry::{WebView, WebViewExtWindows};
 
 const WINDOW: Duration = Duration::from_secs(3);
 const TIMEOUT: Duration = Duration::from_secs(3);
-const NO_DATA: &str = "WebView2 işlem bilgilerini sağlayamadı. Daha sonra yeniden dene.";
-const TIMEOUT_TEXT: &str = "Eklenti ölçümü zaman aşımına uğradı. Yeniden dene.";
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum Owner {
@@ -240,7 +238,7 @@ pub struct Sample {
 
 fn request(view: &WebView, enabled: HashSet<String>, reply: Sender<Reply>) {
     let Ok(api) = view.environment().cast::<ICoreWebView2Environment13>() else {
-        let _ = reply.send(Err(NO_DATA));
+        let _ = reply.send(Err(crate::i18n::t("noData")));
         return;
     };
     let out = reply.clone();
@@ -248,12 +246,12 @@ fn request(view: &WebView, enabled: HashSet<String>, reply: Sender<Reply>) {
         let data = status
             .ok()
             .and_then(|_| list.as_ref().and_then(|l| collect(l, &enabled).ok()))
-            .ok_or(NO_DATA);
+            .ok_or(crate::i18n::t("noData"));
         let _ = out.send(data);
         Ok(())
     }));
     if unsafe { api.GetProcessExtendedInfos(&cb) }.is_err() {
-        let _ = reply.send(Err(NO_DATA));
+        let _ = reply.send(Err(crate::i18n::t("noData")));
     }
 }
 
@@ -274,7 +272,9 @@ pub fn start(view: &WebView, enabled: &HashSet<String>, tx: SendTo) {
         .name("Rift extension sample".into())
         .spawn(move || {
             let run = || -> Result<Value, &'static str> {
-                let first = incoming.recv_timeout(TIMEOUT).map_err(|_| TIMEOUT_TEXT)??;
+                let first = incoming
+                    .recv_timeout(TIMEOUT)
+                    .map_err(|_| crate::i18n::t("timeout"))??;
                 thread::sleep(WINDOW);
                 let (reply, done) = mpsc::channel();
                 let continuation = Sample {
@@ -282,15 +282,17 @@ pub fn start(view: &WebView, enabled: &HashSet<String>, tx: SendTo) {
                     reply,
                 };
                 out.send_event(Msg::MeasureAgain(Box::new(continuation)))
-                    .map_err(|_| NO_DATA)?;
-                let last = done.recv_timeout(TIMEOUT).map_err(|_| TIMEOUT_TEXT)??;
+                    .map_err(|_| crate::i18n::t("noData"))?;
+                let last = done
+                    .recv_timeout(TIMEOUT)
+                    .map_err(|_| crate::i18n::t("timeout"))??;
                 Ok(report(first, last, ids))
             };
             let result = run().unwrap_or_else(failure);
             let _ = out.send_event(Msg::Measured(result));
         });
     if worker.is_err() {
-        let _ = tx.send_event(Msg::Measured(failure(NO_DATA)));
+        let _ = tx.send_event(Msg::Measured(failure(crate::i18n::t("noData"))));
         return;
     }
     request(view, enabled.clone(), reply);

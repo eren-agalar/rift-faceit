@@ -38,8 +38,16 @@ test('guest button, including delayed rendering, is used exactly once', () => {
   }
   assert.equal(open({delay: 700}).run(), 1);
 });
+test('each supported FACEIT locale opens its own sign-in flow', () => {
+  for (const [id, label] of Object.entries({en:'LOG IN', tr:'GİRİŞ YAP', de:'ANMELDEN', fr:'SE CONNECTER', es:'INICIAR SESIÓN', ru:'ВОЙТИ'})) {
+    const href = 'https://www.faceit.com/' + id;
+    assert.equal(open({ href, label }).run(), 1);
+    assert.equal(open({ href, label:'Profile' }).run(), 0);
+    assert.equal(open({ href: href + '/cs2', label }).run(), 0);
+  }
+});
 test('signed-in home remains on home without a login action', () => {
-  const session = open({label:'Profilim'});
+  const session = open({label:'Profile'});
   assert.equal(session.waiting, false);
   assert.equal(session.run(), 0);
   assert.equal(session.ctx.location.href, home);

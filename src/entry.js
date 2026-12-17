@@ -1,12 +1,12 @@
 // The official button starts a new FACEIT sign-in flow with its own state.
 // Never synthesize the accounts URL or inspect credentials, cookies or storage.
 (() => {
-  const home = () => self === top && location.href === 'https://www.faceit.com/tr';
+  const home = () => self === top && /^https:\/\/www\.faceit\.com\/(?:en|tr|de|fr|es|ru)\/?$/.test(location.href);
   if (!home()) return false;
 
   const login = () => Array.from(document.querySelectorAll('button')).find(b => {
     const label = b.textContent.trim().replace(/\s+/g, ' ').toLowerCase().replace(/i\u0307/g, 'i');
-    return ['giriş yap', 'log in', 'login', 'sign in'].includes(label)
+    return ['giriş yap', 'log in', 'login', 'sign in', 'anmelden', 'einloggen', 'se connecter', 'connexion', 'iniciar sesión', 'acceder', 'войти', 'вход'].includes(label)
       && !b.disabled && !b.closest('form,dialog,[role="dialog"],[aria-hidden="true"]')
       && b.getClientRects().length && b.getBoundingClientRect().top < 120;
   });

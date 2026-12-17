@@ -159,7 +159,7 @@ impl Stats {
         if self.n == 0 {
             return format!("| {label} | — | — | — | 0 |");
         }
-        let mib = |n: f64| format!("{:.1}", n / 1048576.0).replace('.', ",");
+        let mib = |n: f64| format!("{:.1}", n / 1048576.0).replace('.', crate::i18n::decimal());
         format!(
             "| {label} | {} | {} | {} | {} |",
             mib(self.last as f64),
@@ -226,47 +226,68 @@ impl Session {
     }
     fn save(&self, root: &Path, simulated: bool, done: bool) -> io::Result<()> {
         let (title, name) = if simulated {
-            ("CS2 simülasyonu", "Rift-CS2-Test.md")
+            (t("sim"), "Rift-CS2-Test.md")
         } else {
-            ("CS2 açıkken", "Rift-CS2-RAM.md")
+            (t("gameReport"), "Rift-CS2-RAM.md")
         };
         let status = if done {
-            "Tamamlandı"
+            crate::i18n::t("done")
         } else {
-            "Ölçüm sürüyor"
+            t("running")
         };
         let sec = self.start.elapsed().as_secs();
         let mut temp = tempfile::NamedTempFile::new_in(root)?;
         let mut file = io::BufWriter::with_capacity(2048, temp.as_file_mut());
-        writeln!(file,"# {title} Rift bellek kullanımı\n\n**{status}** · Başlangıç {} · Güncelleme {} · Süre {} dk {} sn\n",self.stamp, now(),sec/60,sec%60)?;
-        writeln!(file,"Son tam ölçümde Rift ve kendi WebView2 alt süreçleri olmak üzere {} işlem ölçüldü. CS2 ve diğer uygulamalar dahil edilmedi.\n",self.count)?;
+        use crate::i18n::t;
         writeln!(
             file,
-            "| Ölçüt (MiB) | Son | Ortalama | En yüksek | Örnek |\n|---|---:|---:|---:|---:|"
+            "# {title} · RAM\n\n**{status}** · {} {} · {} {} · {} {} min {} {}\n",
+            t("start"),
+            self.stamp,
+            t("updated"),
+            now(),
+            t("duration"),
+            sec / 60,
+            sec % 60,
+            t("seconds")
+        )?;
+        writeln!(file, "{} ({})\n", t("count"), self.count)?;
+        writeln!(
+            file,
+            "| {} (MiB) | {} | {} | {} | {} |\n|---|---:|---:|---:|---:|",
+            t("metric"),
+            t("last"),
+            t("avg"),
+            t("peak"),
+            t("samples")
         )?;
         writeln!(
             file,
             "{}\n{}\n{}\n",
-            self.ram.row("**Özel fiziksel RAM**"),
-            self.commit.row("Ayrılmış özel bellek"),
-            self.working.row("Çalışma kümeleri toplamı")
+            self.ram.row(&format!("**{}**", t("private"))),
+            self.commit.row(t("commit")),
+            self.working.row(t("working"))
         )?;
         if self.after_minute.n > 0 {
             let avg = self.after_minute.sum as f64 / (1048576.0 * self.after_minute.n as f64);
             writeln!(
                 file,
-                "İlk dakika hariç ortalama özel fiziksel RAM **{} MiB** ({} örnek).\n",
-                format!("{avg:.1}").replace('.', ","),
-                self.after_minute.n
+                "{} **{} MiB** ({} {})\n",
+                t("steady"),
+                format!("{avg:.1}").replace('.', crate::i18n::decimal()),
+                self.after_minute.n,
+                t("samples")
             )?;
         }
-        writeln!(file,"Özel fiziksel RAM yalnızca bu işlemlere ait yerleşik sayfaları kapsar. Ayrılmış özel belleğin bir bölümü diskte olabilir. Çalışma kümeleri toplamında paylaşılan sayfalar birden fazla kez sayılabilir. Satırları toplamayın.\n")?;
-        writeln!(file,"En yüksek değer örnekler arasındaki en büyük ölçümdür. Kısa artışlar gözden kaçabilir. Her satır son geçerli örneği gösterir. Eksik işlem ölçümü nedeniyle atlanan örnek sayısı {}.",self.missed)?;
+        writeln!(
+            file,
+            "{}\n\n{} ({})",
+            t("ramNote"),
+            t("missed"),
+            self.missed
+        )?;
         if self.ram.n < self.commit.n {
-            writeln!(
-                file,
-                "\nBazı örneklerde Windows özel fiziksel RAM sayacını sağlayamadı."
-            )?;
+            writeln!(file, "\n{}", t("partial"))?;
         }
         file.flush()?;
         drop(file);
@@ -295,7 +316,7 @@ mod tests {
         let mut stats = Stats::default();
         stats.push(3 * 1048576);
         stats.push(1048576);
-        assert_eq!(stats.row("X"), "| X | 1,0 | 2,0 | 3,0 | 2 |");
+        assert_eq!(stats.row("X"), "| X | 1.0 | 2.0 | 3.0 | 2 |");
     }
     #[test]
     fn first_minute_does_not_skew_later_mean() -> io::Result<()> {
@@ -306,7 +327,7 @@ mod tests {
         session.after_minute.push(101 * 1048576);
         session.finish(root.path(), true)?;
         let text = std::fs::read_to_string(root.path().join("Rift-CS2-Test.md"))?;
-        assert!(text.contains("**100,5 MiB** (2 örnek)"));
+        assert!(text.contains("**100.5 MiB** (2 Samples)"));
         Ok(())
     }
     #[test]
@@ -317,7 +338,8 @@ mod tests {
         session.finish(root.path(), true)?;
         assert!(session.working.last > 0 && session.count >= 1);
         assert!(
-            std::fs::read_to_string(root.path().join("Rift-CS2-Test.md"))?.contains("Tamamlandı")
+            std::fs::read_to_string(root.path().join("Rift-CS2-Test.md"))?
+                .contains(crate::i18n::t("done"))
         );
         assert!(!root.path().join("Rift-CS2-RAM.md").exists());
         Ok(())

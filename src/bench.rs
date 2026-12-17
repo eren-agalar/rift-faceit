@@ -52,10 +52,10 @@ pub fn handle(
     }
     Msg::Command(s) if s=="qa-click"=>{
         mark(start,"click");
-        probe(web,tx,r#"(()=>{const a=Array.from(document.links).find(a=>a.origin===location.origin&&a.pathname==='/tr/cs2');if(!a)return false; a.click();return true})()"#,"qa-fired ");
+        probe(web,tx,r#"(()=>{const a=Array.from(document.links).find(a=>a.origin===location.origin&&a.pathname==='/en/cs2');if(!a)return false; a.click();return true})()"#,"qa-fired ");
         after(tx,50,"qa-read-profile");
     }
-    Msg::Command(s) if s=="qa-read-profile"=>probe(web,tx,r#"!!(location.pathname==='/tr/cs2' && document.body?.innerText.length>250 && document.body.innerText.includes("CS2") && !document.querySelector('a[href="/tr/ow"]')?.innerText.includes("Overwatch 2"))"#,"qa-profile "),
+    Msg::Command(s) if s=="qa-read-profile"=>probe(web,tx,r#"!!(location.pathname==='/en/cs2' && document.body?.innerText.length>250 && document.body.innerText.includes("CS2") && !document.querySelector('a[href="/en/ow"]')?.innerText.includes("Overwatch 2"))"#,"qa-profile "),
     Msg::Command(s) if s.starts_with("qa-profile ")=>{
         if s.ends_with("true"){mark(start,"profile");after(tx,1200,"qa-profile-detail");}
         else if start.elapsed().as_secs()<16 {after(tx,30,"qa-read-profile");}
@@ -68,7 +68,7 @@ pub fn handle(
         let _=tx.send_event(Msg::Command("home".into()));
         after(tx,50,"qa-read-home");
     }
-    Msg::Command(s) if s=="qa-read-home"=>probe(web,tx,r#"!!(location.pathname==='/tr' && document.body?.innerText.length>500 && document.querySelector('a[href="/tr/cs2"]'))"#,"qa-home "),
+    Msg::Command(s) if s=="qa-read-home"=>probe(web,tx,r#"!!(location.pathname==='/en' && document.body?.innerText.length>500 && document.querySelector('a[href="/en/cs2"]'))"#,"qa-home "),
     Msg::Command(s) if s.starts_with("qa-home ")=>{
         if s.ends_with("true"){mark(start,"home-ready");after(tx,800,"qa-exit");}
         else if start.elapsed().as_secs()<28{after(tx,30,"qa-read-home");}

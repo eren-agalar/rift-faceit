@@ -1,56 +1,66 @@
-# Rift sürümü yayımlama
+# Publishing Rift
 
-Kullanıcıların indirdiği tek yayın dosyası `Rift-Setup.exe`. GitHub ayrıca [etiketin kaynak kod arşivlerini oluşturur](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases). İmzalı bilgiler sürüm açıklamasındaki HTML yorumunda saklanır.
+The only uploaded release asset is `Rift-Setup.exe`. GitHub also provides [source archives for the tag](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases). The updater reads a signed HTML comment in the release notes.
 
-## Hazırlık
+## Prepare and test
 
-Windows x64, Rust MSVC, Windows SDK ve Visual Studio C++ Build Tools, PowerShell 7, Inno Setup 6 ve oturum açılmış GitHub CLI gerekir. Aşağıdaki komutlar depo kökünde çalışır. Örnekler sonraki sürüm içindir.
+Use Windows x64, Rust MSVC, the Windows SDK and Visual Studio C++ Build Tools, PowerShell 7, Node.js 20+, Inno Setup 6 with all six language files, and an authenticated GitHub CLI. Run commands from the repository root.
 
-1. `Cargo.toml` sürümünü artır. `cargo check` ile kilit dosyasını yenile. Değişen bağımlılıkların lisanslarını `THIRD-PARTY-NOTICES.txt` dosyasında güncelle.
-2. `docs/releases/v1.6.2.md` gibi yeni sürüme özel notları hazırla. Başlığı, indirme bağlantısını, sınırlamaları ve kullanıcıya yansıyan değişiklikleri kontrol et. SHA-256 ve imza sonradan eklenir.
-3. Testleri çalıştır. QA derlemesinin gerçek profil yerine boş bir test dizini kullanmasını sağla. `qa` özelliğiyle oluşturulan uygulamayı dağıtma.
+1. Bump the version in `Cargo.toml` and run `cargo check` to update the lockfile. Refresh `THIRD-PARTY-NOTICES.txt` for dependency changes.
+2. Write English notes in `docs/releases/vX.Y.Z.md`. Check versioned links. The signing script appends the digest and signature.
+3. Keep the English, Turkish, German, French, Spanish and Russian dictionaries in `src/locales` aligned. Check the panel at the minimum window size and test a fresh install and an upgrade.
+4. Run the checks below with fresh test directories. The live package and QA tests require a network connection. Review the event logs. Never distribute a QA build or upload profile folders.
 
 ```powershell
-# Node.js 20+
 node --test tests/entry.test.cjs
 cargo fmt --check
 cargo clippy --all-targets --all-features --locked --release -- -D warnings
 cargo test --locked --release
 cargo test --locked --release store::tests::live_package -- --ignored
-$env:RIFT_QA_DIR = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
-New-Item -ItemType Directory -Path $env:RIFT_QA_DIR
+
+function New-RiftTestProfile {
+    $env:RIFT_QA_DIR = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+    New-Item -ItemType Directory -Path $env:RIFT_QA_DIR
+}
+New-RiftTestProfile
 cargo run --release --locked --features qa
 Get-Content "$env:RIFT_QA_DIR\events.log"
-# Panel, eklenti ve gezinme testleri için ayrı bir profil kullan.
-$env:RIFT_QA_DIR = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
-New-Item -ItemType Directory -Path $env:RIFT_QA_DIR
+New-RiftTestProfile
 cargo run --release --locked --features qa -- --settings
 Get-Content "$env:RIFT_QA_DIR\events.log"
-Remove-Item Env:RIFT_QA_DIR
+
+$env:RIFT_LOCALE_QA = '1'
+foreach ($lang in 'en','tr','de','fr','es','ru') {
+    New-RiftTestProfile
+    Set-Content "$env:RIFT_QA_DIR\rift-language.txt" $lang
+    cargo run --release --locked --features qa -- --settings
+    Get-Content "$env:RIFT_QA_DIR\events.log"
+}
+Remove-Item Env:RIFT_LOCALE_QA, Env:RIFT_QA_DIR
 .\scripts\Build-Setup.ps1
 ```
 
-Varsayılan çıktı `dist\Rift-Setup.exe`. `-SmokeTest` ile kısayol oluşturmayı, kaldırıcı kaydını ve çalıştırmayı atlayan bir deneme paketi `dist\smoke` altında üretilir. Dağıtım paketini ayrıca temiz bir Windows ortamında dene.
+The default output is `dist\Rift-Setup.exe`. Use `-SmokeTest` for an isolated package in `dist\smoke` without shortcuts, uninstaller registration or app launch. Test the production installer in a clean Windows environment as well.
 
-## Güncelleme imzası
+## Sign the update
 
-`src/update-public-key.txt` yalnızca açık anahtardır. İmzalama için kullanılan özel anahtar depo dışında tutulur ve Windows DPAPI ile ilgili kullanıcı profiline bağlıdır. **Mevcut yayınlarda yeni anahtar oluşturma.** Windows profilini ve özel anahtarı koru. Sadece şifreli dosyanın kopyası başka bir profilde yeterli olmayabilir. Anahtar kaybolursa kurulu istemciler yeni anahtarla imzalanmış sürümleri kabul etmez.
+Only the public key belongs in `src/update-public-key.txt`. Keep the private key outside the checkout. Windows DPAPI protects it using the signing user's profile. Preserve both the key and the Windows profile. Copying the encrypted file alone may be insufficient for recovery. Existing clients reject releases signed with a different key.
 
-`RIFT_SIGNING_KEY` bu PowerShell oturumunda var olan özel anahtar dosyasının tam yolunu göstermelidir. Anahtar içeriğini ortam değişkenine koyma. Özet tek satır ve en fazla 600 karakter olmalıdır.
+Set `RIFT_SIGNING_KEY` to the absolute path of the encrypted key file in this PowerShell session. Use a single English summary of at most 600 characters.
 
 ```powershell
-.\scripts\New-ReleaseNotes.ps1 -KeyPath $env:RIFT_SIGNING_KEY -Summary 'Bu sürümdeki değişikliklerin kısa özeti.'
+.\scripts\New-ReleaseNotes.ps1 -KeyPath $env:RIFT_SIGNING_KEY -Summary 'A short summary for the update prompt.'
 Get-Content .\dist\release.md
 ```
 
-İmza ECDSA P-256 ve SHA-256 kullanır. Sürüm etiketi, dosya özeti, bayt sayısı ve ekranda gösterilen UTF-8 özet birlikte imzalanır. Kurulumdan hemen önce dosya tekrar doğrulanır. Bu mekanizma Windows Authenticode imzasından bağımsızdır.
+The ECDSA P-256 signature covers the tag, SHA-256 digest, byte count and encoded UTF-8 summary. Rift verifies the installer again before launching it. This mechanism is separate from Windows Authenticode.
 
-## GitHub
+## Publish
 
-Değişiklikleri gözden geçir, kaynak kodu ve notları commit et. Derlemenin bu commit ile eşleştiğini kontrol et. Aşağıdaki etiketi yeni sürüme göre değiştir. Mevcut bir etiketi veya yayımlanan paketi değiştirme.
+Review and commit the changes. Confirm the build matches that commit. Replace the example tag with the release version. Keep published tags and binaries intact.
 
 ```powershell
-$tag = 'v1.6.2'
+$tag = 'v1.7.1'
 git push origin main
 git tag -a $tag -m "Rift $tag"
 git push origin $tag
@@ -58,6 +68,6 @@ gh release create $tag .\dist\Rift-Setup.exe --repo eren-agalar/rift-faceit --ve
 cargo test --release --locked update::tests::published_setup -- --ignored
 ```
 
-Son test en yeni kararlı paketi GitHub’dan alır, bilgileri ve dosyayı doğrular. Kurulumu çalıştırmaz. Yayın açıklamasını düzenlerken `<!-- rift-v1 … -->` satırını koru. Paketi yeniden derlersen yayımlamadan önce tekrar imzala.
+The final test downloads and verifies the latest stable package without running it. Preserve the `<!-- rift-v1 … -->` line when editing release notes. Sign again if the installer or signed summary changes before publication.
 
-Bağımsız bir çatallama yayımlıyorsan GitHub hedefini, kurulum kimliğini, veri klasörünü ve doğrulama anahtarını kendi projen için değiştir. Kendi kopyanda yeni bir açık anahtar için `Sign-Release.ps1 -Initialize` kullanılabilir. Mevcut anahtarı olan bir istemciye bu yolla güncelleme gönderilemez.
+For an independent fork, change the update repository, app ID, data directory and public key. Use `Sign-Release.ps1 -Initialize` only for a new signing identity in your own fork.

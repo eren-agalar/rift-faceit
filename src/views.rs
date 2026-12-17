@@ -44,7 +44,7 @@ fn controls(win: &Window, root: &Path, tx: &SendTo, web: &WebView) -> Result<Web
             let _ = out.send_event(Msg::Command(req.body().clone()));
         })
         .with_visible(false)
-        .with_html(include_str!("ui.html"))
+        .with_html(crate::i18n::panel())
         .build_as_child(win)?;
 
     Ok(ui)
@@ -139,7 +139,7 @@ impl Views<'_> {
         Ok(())
     }
     pub fn shop(&self) -> Result<&WebView> {
-        self.aux.shop.as_ref().context("Önce mağazayı aç.")
+        self.aux.shop.as_ref().context(crate::i18n::t("openStore"))
     }
     pub fn open_menu(&mut self, url: &str) -> Result<()> {
         let page = popup(self.win, self.root, self.tx)?;
@@ -323,7 +323,7 @@ impl Views<'_> {
         }
     }
     pub fn render(&self, tab: Tab, loaded: bool) {
-        self.event(json!({"game":self.aux.game,"panel":tab==Tab::Desk,"shop":tab==Tab::Shop,"menu":tab==Tab::Menu,"host":if tab==Tab::Shop{store::HOST}else{"Eklenti menüsü"},"loading":false,"loaded":loaded}));
+        self.event(json!({"game":self.aux.game,"panel":tab==Tab::Desk,"shop":tab==Tab::Shop,"menu":tab==Tab::Menu,"host":if tab==Tab::Shop{store::HOST}else{crate::i18n::t("menuTitle")},"loading":false,"loaded":loaded}));
     }
     pub fn show(&mut self, tab: Tab, loaded: bool) {
         if tab != Tab::Shop {

@@ -2,7 +2,8 @@
 (() => {
   if (self !== top || location.origin !== 'https://www.faceit.com') return;
 
-  if (location.pathname==='/tr' && !navigator.connection?.saveData) {
+  const landing = () => /^\/(?:en|tr|de|fr|es|ru)\/?$/.test(location.pathname);
+  if (landing() && !navigator.connection?.saveData) {
     const hint = () => {
       if (!document.head || document.querySelector('link[rel="preconnect"][href*="cdn-frontend.faceit-cdn.net"]')) return;
       const link=document.createElement('link');
@@ -24,7 +25,7 @@
     const resting = document.hidden || low;
     if (resting && (!v.paused || (loading && v.readyState === 0)) && v.autoplay && v.muted && !v.controls && !v.srcObject &&
         !v.ended && !document.fullscreenElement && document.pictureInPictureElement !== v &&
-        /^\/tr(?:\/cs2)?\/?$/.test(location.pathname)) {
+        /^\/(?:en|tr|de|fr|es|ru)(?:\/cs2)?\/?$/.test(location.pathname)) {
       paused.add(v);
       v.pause();
     } else if (!resting && paused.delete(v) && v.paused && !v.ended && v.muted && v.autoplay && !v.controls) {
@@ -55,7 +56,7 @@
   }
   function syncMotion() {
     for (const a of held) if (!a.effect?.target?.isConnected || a.playState==='idle') held.delete(a);
-    if (low && location.pathname === '/tr' && !document.hidden) {
+    if (low && landing() && !document.hidden) {
       for (const a of document.getAnimations()) restAnimation(a);
     } else {
       for (const a of held) if (a.effect?.target?.isConnected && a.playState === 'paused') a.play();
@@ -72,7 +73,7 @@
   });
   document.addEventListener('visibilitychange', syncMotion);
   document.addEventListener('animationstart', e => {
-    if (low && location.pathname === '/tr' && !document.hidden && e.target?.tagName === 'DIV')
+    if (low && landing() && !document.hidden && e.target?.tagName === 'DIV')
       for (const a of e.target.getAnimations()) restAnimation(a);
   },true);
   document.addEventListener('animationcancel', e => {

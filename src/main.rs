@@ -1,5 +1,7 @@
 #![windows_subsystem = "windows"]
 mod bar;
+mod i18n;
+use i18n::home;
 use tao::platform::windows::WindowExtWindows;
 #[cfg(feature = "qa")]
 mod bench;
@@ -31,7 +33,7 @@ use wry::{
     NewWindowResponse, PageLoadEvent, Rect, WebContext, WebView, WebViewBuilder,
     WebViewBuilderExtWindows,
 };
-const HOME: &str = "https://www.faceit.com/tr";
+
 const BAR: f64 = 60.;
 type SendTo = EventLoopProxy<Msg>;
 #[derive(Debug)]
@@ -62,12 +64,12 @@ fn data_root() -> Result<PathBuf> {
     }
     if let Some(folder) = env::var_os("RIFT_DATA_DIR").map(PathBuf::from) {
         if !folder.is_absolute() {
-            bail!("RIFT_DATA_DIR için tam bir klasör yolu girin.")
+            bail!(crate::i18n::t("rootError"))
         }
         return Ok(folder);
     }
     Ok(
-        PathBuf::from(env::var_os("LOCALAPPDATA").context("LocalAppData bulunamadı.")?)
+        PathBuf::from(env::var_os("LOCALAPPDATA").context(crate::i18n::t("folderError"))?)
             .join("Rift"),
     )
 }
@@ -76,11 +78,11 @@ fn review(dir: &TempDir) -> Result<Value> {
     let key = dir
         .path()
         .file_name()
-        .context("Paket adı eksik.")?
+        .context(crate::i18n::t("badPackage"))?
         .to_string_lossy();
     let key = key.split('-').next().unwrap_or_default();
     Ok(
-        json!({"review":{"name":name,"permissions":perms,"source":format!("Chrome Web Mağazası · {key}")}}),
+        json!({"review":{"name":name,"permissions":perms,"source":format!("{} · {key}",i18n::t("store"))}}),
     )
 }
 fn allowed(s: &str) -> bool {
@@ -202,7 +204,7 @@ fn startup_mode(root: &Path) -> String {
     .into()
 }
 fn enter_faceit(web: &WebView, aux: &mut Aux) -> Result<()> {
-    web.load_url(HOME)?;
+    web.load_url(home())?;
     aux.entry_until = Some(std::time::Instant::now() + std::time::Duration::from_secs(5));
     Ok(())
 }
@@ -239,10 +241,8 @@ fn main() {
             return;
         }
         rfd::MessageDialog::new()
-            .set_title("Rift başlatılamadı")
-            .set_description(format!(
-                "{e:#}\n\nMicrosoft WebView2 Runtime kurulumunu ve veri klasörünü kontrol edin."
-            ))
+            .set_title(crate::i18n::t("startupError"))
+            .set_description(format!("{e:#}\n\n{}", i18n::t("runtimeError")))
             .set_level(rfd::MessageLevel::Error)
             .show();
     }
@@ -394,7 +394,7 @@ fn run() -> Result<()> {
                     Msg::Page(url,loading)=>{
                         if !loading && url!="about:blank" {
                             let first = std::mem::take(&mut route_pending);
-                            if first && url==HOME {
+                            if first && url==home() {
                                 if route_guest(&web,&tx,fresh_profile).is_err(){views.reveal(tab);}
                                 fresh_profile=false;
                             } else {
@@ -409,7 +409,7 @@ fn run() -> Result<()> {
                     Msg::Discovery(url,loading) if tab==Tab::Shop=>{
                         views.event(json!({"loading":loading,"host":Url::parse(&url)?.host_str()}));
                     }
-                    Msg::MenuLoaded(url) if tab==Tab::Menu && !url.starts_with("chrome-extension://")=>bail!("Eklenti menüsü bu sürümde açılamadı."),
+                    Msg::MenuLoaded(url) if tab==Tab::Menu && !url.starts_with("chrome-extension://")=>bail!(crate::i18n::t("menuError")),
                     Msg::Discovery(..)|Msg::MenuLoaded(..)=>{}
                     Msg::MeasureAgain(sample)=>extension_meter::finish(&web,*sample),
                     Msg::Measured(result)=>{
@@ -441,7 +441,7 @@ fn run() -> Result<()> {
                             if let Some(page)=page{fs::create_dir_all(&entries)?;fs::write(entries.join(&key),page)?;}
                             else if entries.join(&key).is_file(){fs::remove_file(entries.join(&key))?;}
                         }
-                        let _=tx.send_event(Msg::Changed("Eklenti Rift’e kuruldu."));
+                        let _=tx.send_event(Msg::Changed(crate::i18n::t("installed")));
                     }
                     Msg::Changed(text)=>{
                         busy=false;
@@ -457,7 +457,7 @@ fn run() -> Result<()> {
                                 let on=cmd=="lite-on";
                                 if on{if compat.is_file(){fs::remove_file(&compat)?;}}else{fs::write(&compat,"1")?;}
                                 lite.set(on);
-                                views.event(json!({"lite":on,"message":"Tercih kaydedildi. Yeni sayfa yüklemelerinde geçerli olacak."}));
+                                views.event(json!({"lite":on,"message":crate::i18n::t("saved")}));
                             }
                             "measure" if !measuring && matches!(tab,Tab::Desk|Tab::Menu)=>{
                                 measuring=true;
@@ -486,7 +486,7 @@ fn run() -> Result<()> {
                                     Ok(false)=>views.event(updates.state()),
                                     Err(_)=>{
                                         updates.pending=None;
-                                        updates.status="Kurulum başlatılamadı. Güncellemeyi tekrar denetle.".into();
+                                        updates.status=crate::i18n::t("setupError").into();
                                         views.event(updates.state());
                                         if tab==Tab::Faceit{bail!("{}",updates.status);}
                                     }
@@ -494,7 +494,7 @@ fn run() -> Result<()> {
                             }
                             "ready"=>{
                                 views.event(updates.state());
-                                views.event(json!({"mode":mode,"lite":lite.get(),"path":root.display().to_string(),"measuring":measuring,"measurement":measurement}));
+                                views.event(json!({"language":i18n::preference(),"mode":mode,"lite":lite.get(),"path":root.display().to_string(),"measuring":measuring,"measurement":measurement}));
                                 views.render(tab,loaded);
                                 extensions::query(&web,tx.clone(),None)?;
                             }
@@ -510,10 +510,10 @@ fn run() -> Result<()> {
                                     enter_faceit(&web,views.aux)?;
                                     route_pending=true;
                                     loaded=true;
-                                } else if cmd=="home" && web.url()? != HOME {
-                                    web.load_url(HOME)?;
+                                } else if cmd=="home" && web.url()? != home() {
+                                    web.load_url(home())?;
                                     route_pending=true;
-                                } else if web.url()? == HOME && !route_pending {
+                                } else if web.url()? == home() && !route_pending {
                                     route_guest(&web,&tx,false)?;
                                 }
                                 if tab!=Tab::Faceit{tab=Tab::Faceit;views.show(tab,loaded);}
@@ -530,7 +530,7 @@ fn run() -> Result<()> {
                                 let key=&cmd[5..];
                                 if enabled.contains(key) && store::id(key).is_ok(){
                                     let page=fs::read_to_string(entries.join(key))?;
-                                    if !page.starts_with(&format!("chrome-extension://{key}/")){bail!("Geçersiz menü adresi.")}
+                                    if !page.starts_with(&format!("chrome-extension://{key}/")){bail!(crate::i18n::t("menuError"))}
                                     views.open_menu(&page)?;
                                     tab=Tab::Menu;views.show(tab,loaded);
                                 }
@@ -538,7 +538,7 @@ fn run() -> Result<()> {
                             _ if cmd.starts_with("find:")||cmd=="install"=>{
                                 let input=match cmd{
                                     "install" if tab==Tab::Shop=>views.shop()?.url()?,
-                                    _=>cmd.strip_prefix("find:").context("Önce mağazayı aç.")?.to_string()
+                                    _=>cmd.strip_prefix("find:").context(crate::i18n::t("openStore"))?.to_string()
                                 };
                                 if cmd.starts_with("find:") && store::id(&input).is_err(){
                                     views.open_shop(&store::search(&input)?)?;
@@ -549,29 +549,35 @@ fn run() -> Result<()> {
                                     let base=root.clone();
                                     tab=Tab::Desk;views.show(tab,loaded);
                                     busy=true;
-                                    views.event(json!({"busy":true,"status":"Paket indiriliyor ve imzalar denetleniyor…"}));
+                                    views.event(json!({"busy":true,"status":crate::i18n::t("downloading")}));
                                     std::thread::spawn(move||{
                                         let result=store::prepare(&base,&key).map_err(|e|format!("{e:#}"));
                                         let _=out.send_event(Msg::Prepare(result));
                                     });
                                 }
                             }
-                            "cancel" if pending.is_some()=>{pending=None;busy=false;views.event(json!({"busy":false,"message":"Kurulum iptal edildi."}));}
+                            "cancel" if pending.is_some()=>{pending=None;busy=false;views.event(json!({"busy":false,"message":crate::i18n::t("cancelled")}));}
                             "accept" if pending.is_some()=>{
-                                views.event(json!({"busy":true,"status":"Eklenti kuruluyor…"}));
+                                views.event(json!({"busy":true,"status":crate::i18n::t("installing")}));
                                 committing=true;
                                 extensions::add(&web,pending.as_ref().unwrap().path(),tx.clone())?;
+                            }
+                            _ if cmd.starts_with("lang:")=>{
+                                let result=i18n::save(&cmd[5..]);
+                                views.event(json!({"language":i18n::preference()}));
+                                result?;
+                                views.event(json!({"message":i18n::t("restart")}));
                             }
                             _ if cmd.starts_with("mode:")=>{
                                 let value=&cmd[5..];
                                 if ["desk","faceit"].contains(&value){
                                     fs::write(root.join("startup"),value)?;
-                                    mode=value.into();views.event(json!({"message":"Başlangıç tercihi kaydedildi.","mode":mode}));
+                                    mode=value.into();views.event(json!({"message":crate::i18n::t("startupSaved"),"mode":mode}));
                                 }
                             }
                             _ if cmd.starts_with("toggle:")||cmd.starts_with("remove:")=>{
                                 let (op,id)=cmd.split_once(':').unwrap();let remove=op=="remove";
-                                if !remove||confirm("Eklentiyi kaldır","Seçilen eklenti Rift profilinden kaldırılsın mı? Kaynak klasörü korunacak."){
+                                if !remove||confirm(crate::i18n::t("removeTitle"),crate::i18n::t("removeAsk")){
                                     extensions::query(&web,tx.clone(),Some((id.into(),remove)))?;busy=true;
                                 }
                             }
@@ -597,7 +603,7 @@ fn run() -> Result<()> {
             if tab==Tab::Desk{
                 views.event(json!({"openUpdate":true}));
             }else if let Some(text)=updates.prompt(){
-                if confirm("Rift güncellemesi",&text){
+                if confirm(crate::i18n::t("updateTitle"),&text){
                     let _=tx.send_event(Msg::Command("update-install".into()));
                 }
             }
@@ -620,7 +626,7 @@ mod tests {
 
     #[test]
     fn secure_urls() {
-        assert!(allowed(HOME));
+        assert!(allowed(home()));
         assert!(allowed("https://accounts.faceit.com/"));
         for url in [
             "javascript:alert(1)",
@@ -635,7 +641,7 @@ mod tests {
     }
     #[test]
     fn resources_are_scoped() {
-        assert!(filter_on_page(HOME));
+        assert!(filter_on_page(home()));
         assert!(filter_on_page("https://www.faceit.com/tr/cs2"));
         for url in [
             "https://foo.faceit.com/tr",
