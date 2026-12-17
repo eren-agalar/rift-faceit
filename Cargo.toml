@@ -1,0 +1,33 @@
+[package]
+name = "rift"
+version = "1.6.0"
+edition = "2021"
+description = "Independent Windows desktop client for FACEIT"
+license = "MIT"
+repository = "https://github.com/eren-agalar/rift-faceit"
+
+[dependencies]
+windows-sys={version="=0.61.2",features=["Win32_Foundation","Win32_Graphics_Gdi","Win32_UI_WindowsAndMessaging","Win32_System_LibraryLoader","Win32_System_Threading","Win32_System_ProcessStatus","Win32_System_SystemInformation","Win32_System_Diagnostics_ToolHelp","Win32_UI_Input_KeyboardAndMouse"]}
+tao = "=0.38.0"
+wry = "=0.58.2"
+webview2-com = "=0.39.1"
+windows = {version="=0.62.2",features=["Win32_Foundation","Win32_System_Threading","Win32_UI_WindowsAndMessaging"]}
+rfd = {version="=0.18.0",default-features=false}
+serde_json = "1"
+url = "2"
+anyhow = "1"
+ico = "0.6"
+reqwest = {version="0.12.28",default-features=false,features=["blocking","rustls-tls"]}
+ring="0.17.14"
+base64="0.22"
+zip = {version="2.6.1",default-features=false,features=["deflate"]}
+tempfile="3"
+[build-dependencies]
+tauri-winres = "0.3"
+[profile.release]
+opt-level = 2
+strip = true
+
+
+[features]
+qa=["windows/Win32_UI_Shell","windows/Win32_System_Com"]

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Rift</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#111319;color:#f4f5f7;font:14px "Segoe UI Variable Text","Segoe UI",sans-serif}body{margin:0;user-select:none}button,select{font:inherit;color:inherit;cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;background:transparent;font-weight:600;border-radius:7px;transition:.15s ease;white-space:nowrap;padding:9px 14px}button:hover{background:#2b303a}button:active{transform:translateY(1px)}button:focus-visible,select:focus-visible{outline:2px solid #ff8952;outline-offset:2px}button:disabled{cursor:default;opacity:.4}svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{display:flex;align-items:center;gap:14px;height:60px;padding:0 clamp(18px,3vw,44px);background:#17191f;border-bottom:1px solid #2c2f36;position:sticky;top:0;z-index:4}
+.mark{display:flex;align-items:center;gap:8px;font:italic 900 23px 'Segoe UI',sans-serif;letter-spacing:-1.2px;color:white;padding:1px 2px 4px 0}
+.div{height:21px;width:1px;background:#373943;margin:0 6px}#host{font-size:13px;color:#bac0cf;display:flex;gap:7px;align-items:center;max-width:45%;overflow:hidden;text-overflow:ellipsis}
+#nav{display:flex;gap:2px}#nav button{padding:8px;color:#c5c9d3}#extbtn{background:#292d35}#extbtn:hover{background:#393e48}.push{margin-left:auto}
+body.desk #nav, body.desk #host,body.desk #extbtn, body.desk #install,body:not(.desk) #deskbar,body:not(.desk) main,body:not(.desk) #options{display:none}
+body:not(.desk){overflow:hidden}#deskbar{font-size:13px;color:#b0b6c4;font-weight:500}#options{font-size:13px;color:#d3d6e0;padding:8px 12px}
+#progress{position:absolute;left:0;bottom:0;height:2px;background:#ff6738;width:0}body.loading:not(.desk) #progress{animation:load 2s infinite ease}
+@keyframes load{from{width:0;opacity:1}to{width:100%;opacity:0}}
+main{width:min(1100px,92%);margin:clamp(18px,4.5vh,42px) auto 20px}h1,h2,p{margin:0}h1{font:italic 900 clamp(55px,6.5vw,84px)/1 "Segoe UI";letter-spacing:-4px;color:#fff;margin:0 0 17px}h1 b{color:#ff6738;font-family:Bahnschrift;font-style:italic;letter-spacing:-.18em;font-weight:900;font-size:.8em;margin-left:13px}
+.hero{position:relative;overflow:hidden;display:flex;align-items:center;min-height:clamp(222px,32vh,304px);isolation:isolate;background:radial-gradient(ellipse at 77% 60%,#48271e66,transparent 44%),linear-gradient(110deg,#21252f,#16191f 78%);border:1px solid #363944;border-radius:16px;padding:28px clamp(28px,4vw,56px)}
+#graphic{position:absolute;right:0;top:0;height:100%;width:67%;z-index:-1;pointer-events:none}
+p{color:#aeb5c4;line-height:1.56} .hero p{color:#c4c9d2;margin:0 0 22px;max-width:375px;font-size:15px}
+.primary{background:#ff6938;color:#161310;padding:13px 23px;min-width:170px;font-weight:700;font-size:15px}
+.primary:hover{background:#ff8954;box-shadow:0 4px 23px #ff5c2126}.primary .i{fill:currentColor;stroke-width:1}
+.grid{display:grid;grid-template-columns:1.12fr 1fr;gap:20px;margin-top:21px;align-items:stretch}
+section{background:#1a1d24;border:1px solid #30333d;border-radius:13px;padding:23px 25px;min-width:0;}
+h2{display:flex;align-items:center;gap:11px;font-size:19px;letter-spacing:-.45px;font-weight:650;margin-bottom:10px}
+h2 .i{width:22px;height:22px;color:#ff8457}section p{min-height:44px;font-size:14px}
+.outline{border:1px solid #444a56;background:#242832;padding:10px 15px}.outline:hover{background:#303643;border-color:#686f7e}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:19px}.num{font-size:12px;border-radius:5px;background:#2a2f39;color:#c2cad7;padding:2px 7px}
+#rows:empty{display:none}.entry{border-top:1px solid #30343e;padding:14px 0 0;margin-top:14px;display:flex;align-items:center;gap:10px}
+.ename{font-weight:600;overflow-wrap:anywhere;min-width:0}.entry small{display:block;color:#a0a6b4;font-weight:400;margin-top:2px}.toggle{padding:0;background:#484d59;flex:none;margin-left:auto;width:36px;height:21px;border-radius:20px;justify-content:flex-start}.toggle:before{content:"";width:15px;height:15px;margin-left:3px;border-radius:50%;background:#fff;transition:.15s}.toggle[aria-checked=true]{background:#ff6938}.toggle[aria-checked=true]:before{transform:translateX(15px)}
+.del{padding:7px;color:#9da6b6}.del:hover{color:#ff8a71}.muted{font-size:13px;color:#a5acba}.small{font-size:13px;padding:9px;color:#c4cada}
+.store{border-top:1px solid #323641;padding-top:14px;margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.store button{background:#f1f3f7;color:#191b20;padding:10px 16px}.store button:hover{background:white}
+.native button{background:#262a32;color:#dbe0e9}.native button:hover{background:#333844}#startup{display:flex;align-items:center;gap:9px}
+select{padding:7px 10px;background:#1c1f27;border:1px solid #343845;border-radius:6px;font-size:13px}
+footer{margin:21px 2px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#8f98a8;font-size:12px}
+#toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);border-radius:9px;background:#303642;box-shadow:0 8px 42px #0008;max-width:80%;padding:14px 20px;display:none;z-index:5}#toast.error{border:1px solid #e47755}
+#settings{padding:18px 22px;border-top:2px solid #ff6938;background:#23262e;border-radius:0 0 10px 10px;max-width:min(95vw,500px);margin:0;position:fixed;top:60px;right:3%;left:auto;z-index:10;box-shadow:0 20px 60px #0008;user-select:text}
+#settings p{font-size:13px;margin:10px 0;line-height:1.6}#settings code{user-select:all;color:#ffb394;overflow-wrap:anywhere}#settings h2{justify-content:space-between}#settings::backdrop{background:#05060a66}
+@media(max-width:990px){section{padding:20px}.grid{gap:14px}.hero p{max-width:315px}.row{gap:4px}main{width:94%}.outline,.small{font-size:13px}#graphic{width:61%}.hero{padding-left:32px}}
+@media(max-height:680px){main{margin-top:14px}.hero{min-height:180px;padding-block:19px}h1{font-size:55px;margin-bottom:8px}.hero p{margin-bottom:13px}.grid,footer{margin-top:14px}section{padding-block:16px}}
+#install,#submit,#accept{background:#ff6938;color:#19140f}
+#install:hover,#submit:hover,#accept:hover{background:#ff8754}
+body:not(.shopping) #install, body.desk #return, body:not(.menu):not(.shopping) #return,body.menu #nav{display:none}
+body.shopping #host{max-width:17%;white-space:nowrap;display:block}
+body:not(.desk) #toast{top:7px;bottom:auto;pointer-events:none;font-size:13px}
+#extbtn{margin-left:auto}body.shopping #extbtn,body.menu #extbtn{margin-left:0}
+.search{display:flex;gap:8px;margin-top:18px}
+input{min-width:0;flex:1;background:#111319;padding:10px 12px;color:white;border-radius:7px;border:1px solid #424755;font:inherit;user-select:text}
+input:focus{outline:1px solid #ff8348}input::placeholder{color:#a0a8b6}
+dialog#review{width:min(530px,90vw);border:1px solid #474c59;background:#1a1d24;padding:25px;color:#fafafa;border-radius:14px;box-shadow:0 12px 75px #05060799}
+#review::backdrop{background:#06070cca}
+#review p,#review h2,#review pre{overflow-wrap:anywhere;user-select:text;unicode-bidi:plaintext}
+#review h2{display:block}#review pre{font:13px/1.6 Consolas,monospace;max-height:30vh;overflow:auto;white-space:pre-wrap;background:#101218;border-radius:8px;padding:13px;color:#f3c3ac}
+#review h3{font-size:14px;margin:20px 0 4px}#review .row{justify-content:flex-end}
+#status:empty{display:none}#status{margin:14px 0 0;color:#ffac80}
+.entry .menu-btn{margin-left:auto;background:#303643;padding:6px 9px;font-size:12px}.entry .menu-btn+.toggle{margin-left:0}
+@media(max-width:990px){header{gap:8px}body.shopping #host{display:none}.store{gap:5px}.store button{padding:10px}.search{gap:5px}input{font-size:12px}.store .muted{font-size:12px}}
+#memoryButton{background:#242934;color:#e1e5ee;font-size:13px;padding:8px 13px}
+#memoryButton:hover{background:#353b48}#memoryButton .i{color:#ff895a;width:16px}
+#memory{width:min(630px,90vw);padding:25px 26px;border:1px solid #3d434d;border-radius:14px;background:#1a1d24;color:#fff;box-shadow:0 20px 75px #08090cbb}
+#memory::backdrop{background:#06070bb8}#memory h2{justify-content:space-between}#memory p{font-size:13px;margin:10px 0;user-select:text}
+#memory table{border-collapse:collapse;width:100%;margin:16px 0 12px;font-size:13px;user-select:text;font-variant-numeric:tabular-nums}
+#memory th,#memory td{padding:10px 6px;text-align:right;border-bottom:1px solid #363b45}#memory th{font-weight:500;color:#a2abba}
+#memory th:first-child,#memory td:first-child{text-align:left}#memory tr:nth-child(2){color:#ff986b;font-weight:650}#memory .where{overflow-wrap:anywhere;color:#939eaf}
+@media(max-width:900px){#version{display:none}}
+
+body:not(.menu) #measureMenu,body.menu #host{display:none}
+#measureMenu,.measure{font-size:13px;color:#ffd4c0;background:#352822;padding:8px 12px}
+#measureMenu:hover,.measure:hover{background:#4c352b}
+#measureMenu{margin-left:auto}body.menu #return{margin-left:0}
+#perf{width:min(635px,94vw);color:white;background:#191c23;border:1px solid #404651;border-radius:15px;box-shadow:0 18px 70px #0009;padding:24px 26px}
+#perf::backdrop{background:#06070bc2}
+#perf h2{justify-content:space-between}#perf h2 button{font-size:13px;color:#c8d0dc;background:#262b34}
+#perf p{font-size:13px;line-height:1.55;user-select:text}
+#perf .row{margin-top:17px}
+#perf small{color:#adb8c8;font-size:12px}
+#perf table{width:100%;margin:16px 0 10px;border-collapse:collapse;font-variant-numeric:tabular-nums;user-select:text}
+#perf th,#perf td{border-bottom:1px solid #303641;text-align:right;padding:11px 7px;font-size:13px;white-space:nowrap}
+#perf th{font-weight:500;color:#a8b4c4}#perf td{font-weight:600}
+#perf tr.external td:first-child{color:#ff945f}#perf td:first-child,#perf th:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;max-width:235px}
+#perf .foot{padding:12px 14px;margin:14px 0 0;background:#20242d;border-radius:7px}
+@media(max-width:980px){#enabled{display:none}.measure{padding:9px 10px}.entry{gap:5px}}
+#upgrade{width:min(495px,93vw);padding:26px;color:#fff;border:1px solid #434853;border-radius:16px;background:linear-gradient(140deg,#30231f,#1a1d24 38%);box-shadow:0 24px 80px #0009}
+#upgrade::backdrop{background:#05070bba}
+#upgrade h2{font-size:24px;margin:13px 0}
+#upgrade p{font-size:14px;line-height:1.6;margin-top:12px}
+#updateLabel{color:#ffa27b;font-weight:650;font-size:13px}
+#upgrade .row{justify-content:flex-end}
+#upgrade .primary{min-width:0;padding:11px 18px}
+#upgrade .primary:disabled{opacity:.6}
+#updateCheck{padding:8px 11px;margin:4px 0 9px}
+#updatePrefs{display:flex;align-items:center;gap:8px}
+#autoUpdates{accent-color:#ff6938;flex:none;width:16px;height:16px}
+#settings{max-height:calc(100vh - 72px);overflow:auto}
+</style></head><body class="desk">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z"/></symbol>
+<symbol id="ext" viewBox="0 0 24 24"><path d="M4 4h6a2.5 2.5 0 1 1 5 0h5v5a2.5 2.5 0 1 1 0 5v6h-6a2.5 2.5 0 1 0-5 0H4v-6a2.5 2.5 0 1 0 0-5Z"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18m-12 0V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+<symbol id="browser" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M6 6.5h.2M9 6.5h.2"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+</defs></svg>
+<header>
+<button class="mark" data-c="panel" title="Rift ana ekranı"><svg width="32" height="28" viewBox="30 50 195 155"><path fill="#ff763f" d="M47 60H220L173 137H128L154 95H68Z"/><path fill="#ff4d22" d="M35 199 91 112H136L80 199Z"/><path fill="#fff6ec" d="M112 154H166L204 199H148Z"/></svg>RIFT</button>
+<div class="div"></div><span id="deskbar">FACEIT için masaüstü istemcisi</span>
+<div id="nav"><button title="Geri" data-c="back"><svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button title="İleri" data-c="next"><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button><button title="Yenile" data-c="refresh"><svg class="i" viewBox="0 0 24 24"><path d="M20 4v6h-6M20 10a8 8 0 1 0 0 5"/></svg></button><button data-c="home" title="FACEIT ana sayfası"><svg class="i"><use href="#home"/></svg></button></div>
+<span id="host">faceit.com</span>
+<button id="options" class="push" onclick="document.querySelector('#settings').showModal()"><svg class="i"><use href="#info"/></svg>Ayarlar ve yardım</button>
+<button id="measureMenu">Performansı ölç</button>
+<button id="return" class="push" data-c="faceit">FACEIT’e dön</button>
+<button id="install" data-c="install"><svg class="i"><use href="#ext"/></svg>Rift’e kur</button>
+<button id="extbtn" data-c="panel"><svg class="i"><use href="#ext"/></svg>Eklentiler</button><div id="progress"></div>
+</header>
+<main>
+<div class="hero">
+<svg id="graphic" viewBox="0 0 720 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<pattern id="mesh" width="68" height="40" patternUnits="userSpaceOnUse"><path d="M0 20 34 0 68 20 34 40Z" stroke="#949aaa" stroke-opacity=".17" stroke-width=".9" fill="none"/></pattern>
+<linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".46" stop-color="white"/></linearGradient>
+<mask id="gridFade"><rect width="720" height="320" fill="url(#fade)"/></mask>
+<linearGradient id="hot" x1=".2" x2=".8" y1="0" y2="1"><stop stop-color="#ffbb72"/><stop offset=".38" stop-color="#ff773f"/><stop offset="1" stop-color="#fa3b0a"/></linearGradient>
+<linearGradient id="wall"><stop stop-color="#82210a"/><stop offset=".45" stop-color="#ed3f0e"/><stop offset="1" stop-color="#8c1c02"/></linearGradient>
+<linearGradient id="pale" x1="0" y1=".1" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#f4f0e6"/><stop offset="1" stop-color="#918f99"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#f45115" stop-opacity=".36"/><stop offset="1" stop-color="#ef5621" stop-opacity="0"/></radialGradient>
+<path id="upper" d="M-125-93H109L69 5H8L30-48H-96Z"/><path id="lower" d="M-114 90-54-26H5L-55 90Z"/>
+<path id="foot" d="M-5 26H62L126 90H59Z"/>
+<g id="sig"><use href="#upper"/><use href="#lower"/><use href="#foot"/></g>
+</defs>
+<g mask="url(#gridFade)"><rect width="720" height="320" fill="url(#mesh)"/>
+<ellipse cx="446" cy="180" rx="280" ry="176" fill="url(#glow)"/>
+<g fill="none" stroke="#db8463" stroke-width=".9" opacity=".46">
+<path d="m134 314 361-214 208 122M106 68l376 223 288-172" stroke-dasharray="4 6"/>
+<path d="m195 161 252-148 252 148-252 148Z"/>
+<ellipse cx="447" cy="161" rx="282" ry="165" stroke-dasharray="1 7" stroke-width="3"/>
+<path d="m273 99-27 16v18m366 93 26-15v-15M360 251l87 51 57-33M396 52l51-30 54 32" stroke-width="2" stroke="#ff8751"/>
+</g>
+<g transform="translate(447 151) rotate(-15) skewX(7) scale(1.12 .91)">
+<use href="#sig" transform="translate(-14 43)" fill="none" stroke="#ff8048" stroke-dasharray="3 4" opacity=".5"/>
+<use href="#sig" transform="translate(-7 27)" fill="#221513" stroke="#a34425"/>
+<use href="#sig" transform="translate(-4 19)" fill="#591a0e" stroke="#fe5f27"/>
+<g id="extrude" fill="url(#wall)"></g>
+<use href="#upper" fill="url(#hot)" stroke="#ffab82"/><use href="#lower" fill="url(#hot)" stroke="#ff965f"/><use href="#foot" fill="url(#pale)" stroke="#fff"/>
+</g>
+<g stroke="#fba47a" stroke-width="1.5"><path d="M223 224h12m-6-6v12M645 78h12m-6-6v12M565 269h10m-5-5v10M300 53h12m-6-6v12"/></g>
+</g></svg>
+<div><h1>FACEIT<b>//</b></h1><p>Oturum aç, maçlarını takip et ve eklentilerini kendi profilinde kullan.</p><button class="primary" data-c="faceit"><svg class="i" viewBox="0 0 24 24"><path d="M6 3v18l15-9Z"/></svg><span id="open">FACEIT’i aç</span></button></div>
+</div>
+<div class="grid">
+<section><h2><svg class="i"><use href="#ext"/></svg>Rift eklentileri <span class="num" id="number">0</span></h2>
+<p id="desc">Mağazadan kurduğun eklentileri burada açıp kapatabilir ve kaldırabilirsin.</p>
+<div id="rows"></div><div class="row"><button class="outline" data-c="sync">Listeyi yenile</button><button class="measure" id="measureButton" disabled>Performansı ölç</button><span class="muted push" id="enabled"></span></div></section>
+<section><h2><svg class="i"><use href="#browser"/></svg>Chrome Web Mağazası</h2>
+<p>Mağazada eklentiyi aç ve üst çubuktaki <strong>Rift’e kur</strong> düğmesine bas. Bağlantı veya kimlikle de kurabilirsin.</p>
+<div class="search"><input id="term" type="text" autocomplete="off" spellcheck="false" placeholder="Eklenti adı, bağlantı veya kimlik" aria-label="Eklenti adı, bağlantı veya kimlik" maxlength="2048"><button id="submit">Ara</button></div>
+<div id="status" role="status"></div></section>
+</div>
+<footer><div id="startup"><label for="mode">Başlangıç ekranı</label><select id="mode"><option value="desk">Rift paneli</option><option value="faceit">FACEIT</option></select></div><span id="game" hidden style="color:#ffac75">CS2 · Düşük bellek</span><button id="memoryButton"><svg class="i" viewBox="0 0 24 24"><path d="M3 4v16h18M7 16v-4m6 4V6m6 10V9"/></svg>CS2 RAM raporu</button><span id="version">Rift 1.6 &nbsp; · &nbsp; Bağımsız istemci</span></footer>
+</main>
+<dialog id="perf" aria-labelledby="perfTitle">
+<h2 id="perfTitle">Eklenti performansı<button id="endPerf">Kapat</button></h2>
+<p id="perfState" role="status"></p>
+<div id="metrics"></div>
+<p class="foot">CPU yüzdesi tüm işlemci kapasitesine göre hesaplanır. RAM son örnekteki özel fiziksel bellektir. Sayfayla birlikte çalışan betikler ve bazı arka plan işlemleri tek bir eklentiye ayrılamaz. Çizgi, ayrı ölçüm yapılamadığını gösterir.</p>
+<div class="row"><small id="perfTime"></small><button class="measure push" id="repeatPerf">Yeniden ölç</button></div>
+</dialog>
+<dialog id="memory"><h2>CS2 açıkken Rift <button onclick="this.closest('dialog').close()">Kapat</button></h2><div id="report"></div><p class="where" id="reportLocation"></p></dialog>
+<dialog id="review"><h2 id="name"></h2><p id="source" class="muted"></p><h3>İstenen izinler ve siteler</h3><pre id="perms"></pre><p>Bir eklenti, izin verilen sayfalardaki bilgileri okuyabilir ve değiştirebilir. Yalnızca güvendiğin eklentilere izin ver.</p><div class="row"><button id="cancel" autofocus>Vazgeç</button><button id="accept">İzin ver ve kur</button></div></dialog>
+<dialog id="upgrade" aria-labelledby="upgradeHeading">
+<div id="updateLabel">RIFT</div>
+<h2 id="upgradeHeading">Güncelleme hazır</h2>
+<p id="updateText"></p>
+<p id="updateNotice"></p>
+<div class="row"><button id="later" autofocus>Daha sonra</button><button class="primary" id="updateInstall">Kapat ve güncelle</button></div>
+</dialog>
+<dialog id="settings"><h2>Rift ayarları ve yardım<button onclick="this.closest('dialog').close()">Kapat</button></h2>
+<p id="versionStatus" role="status"></p>
+<button id="updateCheck" class="outline">Güncellemeleri denetle</button>
+<label id="updatePrefs"><input type="checkbox" id="autoUpdates"> GitHub’dan otomatik indir</label>
+<p>Kurulumu sen onaylarsın. CS2 açıkken otomatik kontrol ve kurulum bekler.</p>
+<p><strong>Mağazada ara.</strong> Bir ad yazıp Ara’ya bas. Boş aramada FACEIT sonuçları açılır. Eklentiyi seçip Rift’in üst çubuğundaki <strong>Rift’e kur</strong> düğmesine bas. İzinleri kontrol et ve kurulumu onayla.</p>
+<p>Etkin eklentiler FACEIT profilinde çalışır. Varsa Menü düğmesi eklenti sayfasını açar. Bazı Chrome işlevleri ve tarayıcı araç çubuğuna bağlı özellikler çalışmayabilir. Güncellemek için yeniden kur.</p>
+<p>CS2 çalışırken veya pencere simge durumundayken Rift otomatik olarak düşük bellek moduna geçer. CS2 açıkken bellek ölçümlerini veri klasöründeki Rift-CS2-RAM.md dosyasına kaydeder.</p>
+<p><label style="display:flex;gap:8px;align-items:center;color:white"><input type="checkbox" id="lite" style="flex:none;width:16px;height:16px;accent-color:#ff6938"> Reklam ve ölçüm betiklerini sınırla</label>FACEIT’te bazı üçüncü taraf betiklerini yüklemez. Uyumluluk sorunu yaşarsan kapatıp sayfayı yenile.</p>
+<p>Rift resmî bir FACEIT ürünü değildir. Gereken maçlarda FACEIT Anti-Cheat ayrıca çalışmalıdır.</p>
+<p>Veri konumu<br><code id="path"></code></p></dialog>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),send=c=>window.ipc.postMessage(c);
+for(let i=16;i>0;i--){const obj=document.createElementNS("http://www.w3.org/2000/svg","use");obj.setAttribute("href","#sig");obj.setAttribute("transform","translate("+(-i*.2)+" "+i+")");$('#extrude').appendChild(obj)}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(b)send(b.dataset.c)});
+$('#lite').onchange=()=>send($('#lite').checked?'lite-on':'lite-off');
+$('#mode').onchange=()=>send('mode:'+$('#mode').value);
+const input=$('#term'), review=$('#review');
+input.oninput=()=>$('#submit').textContent=/^https:|^[a-p]{32}$/i.test(input.value.trim())?'Kur':'Ara';
+$('#submit').onclick=()=>send('find:'+input.value.trim());
+input.onkeydown=e=>{if(e.key==='Enter')$('#submit').click()};
+for(const action of ['accept','cancel'])$('#'+action).onclick=()=>{review.close();send(action)};
+review.oncancel=()=>send('cancel');
+let timeout, memoryTimer, lastReport;
+const memory=$('#memory');
+$('#memoryButton').onclick=()=>{
+  memory.showModal();send('report');
+  memoryTimer=setInterval(()=>{if(memory.open&&!document.hidden)send('report')},4000);
+};
+memory.onclose=()=>clearInterval(memoryTimer);
+function showReport(text){
+ if(text===lastReport)return;
+ lastReport=text;
+ const panel=$('#report');panel.replaceChildren();
+ function paragraph(s){const p=document.createElement('p');p.textContent=s;panel.append(p)}
+ if(!text){paragraph('Henüz ölçüm yok. Rift ve CS2 aynı anda açıkken ölçüm otomatik başlar. Son oturumun ortalaması ve en yüksek değeri burada görünür.');return}
+ const table=document.createElement('table');
+ for(const line of text.replaceAll('**','').split('\n').map(x=>x.trim())){
+    if(!line||line.startsWith('#')||line.startsWith('|---'))continue;
+    if(line.startsWith('|')){
+      const head=!table.rows.length;
+      if(head)panel.append(table);
+      const tr=table.insertRow();
+      for(const s of line.split('|').slice(1,-1)){const cell=document.createElement(head?'th':'td');cell.textContent=s.trim();tr.append(cell)}
+    }else paragraph(line)
+ }
+}
+const perf=$('#perf'), quick=$('#measureMenu'), measureBtn=$('#measureButton');
+let measurement=null, measuring=false, openFromMenu=false, menuResult=false, names=new Map();
+const decimal=(n,d=1)=>Number.isFinite(n)?n.toFixed(d).replace('.',','):'—';
+function drawPerf(){
+  const r=measurement, msg=$('#perfState'), host=$('#metrics');
+  quick.textContent=measuring?'Ölçülüyor…':menuResult?'Sonucu göster':'Performansı ölç';
+  quick.disabled=measuring;
+  $('#repeatPerf').disabled=measuring;
+  if(!perf.open)return;
+  host.replaceChildren();
+  $('#perfTime').textContent='';
+  if(measuring||!r){msg.textContent='CPU ve RAM örnekleri alınıyor. Bu işlem yaklaşık üç saniye sürer.';return}
+  if(r.error){msg.textContent=r.error;return}
+  msg.textContent=r.rows.length?'Ayrı işlem bulunmayan eklentileri kendi menülerinden de ölçebilirsin.':'Etkin eklenti bulunamadı.';
+  const table=document.createElement('table');
+  const add=(texts,header=false,external=false)=>{
+    const tr=table.insertRow();
+    if(external)tr.className='external';
+    for(const text of texts){
+      const el=document.createElement(header?'th':'td');el.textContent=text;tr.appendChild(el)
+    }
+  };
+  add(['Kaynak','İşlem','CPU (%)','RAM (MiB)'],true);
+  const row=(name,v,ext=false)=>add([name,v.count||'—',decimal(v.cpu,3),decimal(v.ram)],false,ext);
+  for(const v of r.rows)row(names.get(v.id)||v.id,v,true);
+  if(r.shared?.count)row('Paylaşılan eklenti işlemleri',r.shared);
+  if(r.site?.count)row('Site, panel ve diğer sayfalar',r.site);
+  host.appendChild(table);
+  $('#perfTime').textContent=decimal(r.seconds)+' saniyelik ölçüm';
+}
+function startPerf(){
+  if(measuring)return;
+  measuring=true;menuResult=false;drawPerf();send('measure');
+}
+$('#endPerf').onclick=()=>perf.close();
+$('#repeatPerf').onclick=startPerf;
+measureBtn.onclick=()=>{perf.showModal();if(!measuring)startPerf();else drawPerf()};
+quick.onclick=()=>{
+ if(menuResult){openFromMenu=true;send('panel')}
+ else startPerf();
+};
+let updateInfo, gameActive=false;
+const upgrade=$('#upgrade');
+function renderUpdate(){
+ const v=updateInfo;
+ if(!v)return;
+ $('#autoUpdates').checked=v.enabled;
+ $('#updateCheck').disabled=v.checking;
+ $('#updateCheck').textContent=v.ready?'Güncellemeyi göster':'Güncellemeleri denetle';
+ $('#versionStatus').textContent='Rift '+v.current+(v.status?' · '+v.status:'');
+ if(!v.ready){if(upgrade.open)upgrade.close();return}
+ $('#updateLabel').textContent='RIFT   '+v.current+'   →   '+v.ready.tag;
+ $('#updateText').textContent=v.ready.text;
+ $('#updateNotice').textContent=gameActive?'Kurmak için önce CS2’yi kapat.':'İndirme tamamlandı ve imza doğrulandı. Onayladığında Rift kapanacak, güncellenecek ve yeniden açılacak.';
+ $('#updateInstall').disabled=gameActive;
+}
+$('#later').onclick=()=>upgrade.close();
+$('#updateInstall').onclick=()=>{upgrade.close();send('update-install')};
+$('#autoUpdates').onchange=e=>send(e.target.checked?'update-enable':'update-disable');
+$('#updateCheck').onclick=()=>{
+ if(updateInfo?.ready){if(!upgrade.open)upgrade.showModal()}
+ else send('update-check');
+};
+window.render=x=>{
+ if('game' in x)gameActive=x.game;
+ if(x.updates)updateInfo=x.updates;
+ if(x.updates||'game' in x)renderUpdate();
+ if(x.openUpdate && updateInfo?.ready && !upgrade.open && !gameActive)upgrade.showModal();
+ if ('measuring'in x) {
+   measuring=!!x.measuring;
+   if (x.measurement) {
+      measurement=x.measurement;
+      if(document.body.classList.contains('menu'))menuResult=true;
+   }
+   drawPerf();
+ }
+ if(x.menu && 'panel'in x){menuResult=false;drawPerf()}
+ if(x.panel && openFromMenu){
+   openFromMenu=false;menuResult=false;
+   if(!perf.open)perf.showModal();drawPerf();
+ }
+ if('panel'in x){$('#toast').style.display='none';document.body.classList.toggle('desk',x.panel);document.body.classList.toggle('shopping',!!x.shop);document.body.classList.toggle('menu',!!x.menu);if(x.loaded)$('#open').textContent="FACEIT’e dön"}
+ if(x.host)$('#host').textContent=x.host;
+ if('loading'in x)document.body.classList.toggle('loading',x.loading);
+ if('game'in x)$('#game').hidden=!x.game;
+ if('lite'in x)$('#lite').checked=x.lite;
+ if(x.mode)$('#mode').value=x.mode;
+ if(x.path){$('#path').textContent=x.path;$('#reportLocation').textContent=x.path+'\\Rift-CS2-RAM.md'}
+ if('report'in x)showReport(x.report);
+ if('busy'in x){
+   $('#status').textContent=x.status||'';
+   document.querySelectorAll('main button,main input,main select,header button').forEach(b=>b.disabled=x.busy);if(!x.busy)measureBtn.disabled=!document.querySelector('.toggle[aria-checked="true"]');
+ }
+ if(x.review){
+   $('#status').textContent='';
+   $('#name').textContent=x.review.name;
+   $('#perms').textContent=x.review.permissions.split(', ').map(v=>({storage:'storage  ·  Eklenti verilerini saklama',clipboardWrite:'clipboardWrite  ·  Panoya yazma',clipboardRead:'clipboardRead  ·  Panoyu okuma',tabs:'tabs  ·  Sekme bilgilerine erişim','<all_urls>':'<all_urls>  ·  Tüm sitelere erişim',cookies:'cookies  ·  Çerezlere erişim'}[v]||v)).join('\n')||'Manifestte ek izin belirtilmemiş.';
+   $('#source').textContent=x.review.source;
+   if($('#settings').open)$('#settings').close();
+   review.showModal();
+ }
+ if(x.list){
+  names=new Map(x.list.map(a=>[a.id,a.name]));
+  measureBtn.disabled=!x.list.some(a=>a.on);
+  if(perf.open)drawPerf();
+  $('#desc').hidden=!!x.list.length;$('#rows').replaceChildren();$('#enabled').textContent=x.list.length?x.list.filter(a=>a.on).length+' etkin':'';$('#number').textContent=x.list.length;
+  for(const a of x.list){
+   let el=document.createElement('div');el.className='entry';
+   el.innerHTML='<div class="ename"><span></span><small></small></div><button class="toggle" role="switch"></button><button class="del" title="Kaldır"><svg class="i"><use href="#trash"/></svg></button>';
+   el.querySelector('span').textContent=a.name;el.querySelector('small').textContent=a.on?'Etkin':'Devre dışı';
+   let t=el.querySelector('.toggle');t.setAttribute('aria-checked',String(a.on));t.setAttribute('aria-label',a.name);t.dataset.c="toggle:"+a.id;
+   if(a.menu&&a.on){let b=document.createElement('button');b.className='menu-btn';b.textContent='Menü';b.dataset.c='menu:'+a.id;el.insertBefore(b,t)}
+   el.querySelector('.del').dataset.c="remove:"+a.id;$('#rows').append(el);
+  }
+ }
+ if(x.message||x.error){let t=$('#toast');t.textContent=x.message||x.error;t.className=x.error?'error':'';t.style.display='block';clearTimeout(timeout);timeout=setTimeout(()=>t.style.display='none',x.error&&document.body.classList.contains('desk')?8000:3000)}
+};
+send('ready');
+</script></body></html>
